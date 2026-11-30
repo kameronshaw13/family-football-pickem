@@ -6,7 +6,7 @@ import { ArrowLeft, Check, ChevronRight, Vote, X } from "lucide-react";
 import { getClientSessionToken } from "@/lib/clientSession";
 import { cbbGameMatchesConference, conferenceAbbreviation, type CbbConferenceMap } from "@/lib/cbbConferences";
 import MenuSelect from "@/components/MenuSelect";
-import type { Game, Pick } from "@/lib/types";
+import type { Game, Pick as SavedPick } from "@/lib/types";
 import { normalizeSpreadForSelectedTeam, spreadText } from "@/lib/spreads";
 import styles from "./BasketballFeatured.module.css";
 
@@ -37,7 +37,7 @@ export async function loadFeatured(): Promise<FeaturedData> {
 export default function BasketballFeatured({ data, week, picks, games, onPick, onRefresh, conferences }: {
  data: FeaturedData | null;
  week: number;
- picks: Pick[];
+ picks: SavedPick[];
  games: Game[];
  onPick: (game: Game, team: string) => void;
  onRefresh: () => void;
