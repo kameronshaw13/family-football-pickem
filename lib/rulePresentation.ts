@@ -152,6 +152,8 @@ export function ruleSections(appSlug: AppSlug | "bowl-challenge", rules: GroupRu
   if (appSlug === "friends") {
     const prizes = rules.seasonPrizes || {};
     const weekly = rules.weeklyBank || {};
+    const seven = Number(weekly.positions) === 7;
+    const sevenSeason = Number(prizes.positions) === 7 || seven;
     return [
       { title: "Season Schedule", items: seasonSchedule },
       { title: "Weekly Card", items: [
@@ -164,16 +166,16 @@ export function ruleSections(appSlug: AppSlug | "bowl-challenge", rules: GroupRu
       { title: "Underdog", items: dogItems(rules, false) },
       { title: "Standings", items: [
         "Weekly standings are ranked by win percentage. Season standings are ranked by win percentage, with total wins used when percentages are equal.",
-        `Season payouts: 1st ${signedMoney(numberValue(prizes.first, 200))}, 2nd ${signedMoney(numberValue(prizes.second, 100))}, 3rd ${signedMoney(numberValue(prizes.third, 50))}, 4th ${signedMoney(numberValue(prizes.fourth, 0))}, 5th ${signedMoney(numberValue(prizes.fifth, -50))}, 6th ${signedMoney(numberValue(prizes.sixth, -75))}, 7th ${signedMoney(numberValue(prizes.seventh, -100))}, 8th ${signedMoney(numberValue(prizes.eighth, -125))}.`,
+        `Season payouts: 1st ${signedMoney(numberValue(prizes.first, 200))}, 2nd ${signedMoney(numberValue(prizes.second, 100))}, 3rd ${signedMoney(numberValue(prizes.third, 50))}, 4th ${signedMoney(numberValue(prizes.fourth, 0))}, 5th ${signedMoney(numberValue(prizes.fifth, -50))}, 6th ${signedMoney(numberValue(prizes.sixth, -75))}, 7th ${signedMoney(numberValue(prizes.seventh, -100))}${sevenSeason ? "" : `, 8th ${signedMoney(numberValue(prizes.eighth, -125))}`}.`,
         "If players remain tied for payout positions, they share the average payout for the positions they occupy."
       ] },
       { title: "Weekly Bank", items: [
-        `Normal weekly payouts: 1st ${signedMoney(numberValue(weekly.first, 40))}, 2nd ${signedMoney(numberValue(weekly.second, 20))}, 3rd ${signedMoney(numberValue(weekly.third, 0))}, 4th ${signedMoney(numberValue(weekly.fourth, 0))}, 5th ${signedMoney(numberValue(weekly.fifth, 0))}, 6th ${signedMoney(numberValue(weekly.sixth, -10))}, 7th ${signedMoney(numberValue(weekly.seventh, -20))}, 8th ${signedMoney(numberValue(weekly.eighth, -30))}.`,
+        `Normal weekly payouts: 1st ${signedMoney(numberValue(weekly.first, 40))}, 2nd ${signedMoney(numberValue(weekly.second, 20))}, 3rd ${signedMoney(numberValue(weekly.third, 0))}, 4th ${signedMoney(numberValue(weekly.fourth, 0))}, 5th ${signedMoney(numberValue(weekly.fifth, 0))}, 6th ${signedMoney(numberValue(weekly.sixth, -10))}, 7th ${signedMoney(numberValue(weekly.seventh, -20))}${seven ? "" : `, 8th ${signedMoney(numberValue(weekly.eighth, -30))}`}.`,
         "If players finish a week tied for a payout position, they share the average payout for the positions they occupy."
       ] },
       { title: "Perfect Week", items: [
         "Does not apply in Week 1.",
-        "A perfect week changes the payouts to: 1st +$60, 2nd +$20, 3rd +$0, 4th +$0, 5th +$0, 6th -$15, 7th -$25, 8th -$40.",
+        seven ? "A perfect week changes the payouts to: 1st +$60, 2nd +$20, 3rd +$0, 4th +$0, 5th -$15, 6th -$25, 7th -$40." : "A perfect week changes the payouts to: 1st +$60, 2nd +$20, 3rd +$0, 4th +$0, 5th +$0, 6th -$15, 7th -$25, 8th -$40.",
         "The 1.5× perfect-week bonus applies to first place only; second place remains +$20."
       ] },
       { title: "Pick Locks", items: pickLocks },

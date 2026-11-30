@@ -3,6 +3,7 @@ import { oppositeAmericanOdds, oppositeTotalSide, sideBetCreatorProfit } from ".
 
 export type BankHistoryGame = {
   historyKey: string;
+  carryoverLabel?: string;
   gameId: string;
   league: string;
   commenceTime: string;
@@ -29,6 +30,8 @@ export type BankHistoryWeek = {
   openingBalances: Record<string, number>;
   payoutAmounts: Record<string, number>;
   weeklyAmounts: Record<string, number>;
+  appCosts?: Record<string, number>;
+  openingAppCosts?: Record<string, number>;
   games: BankHistoryGame[];
   totals: Record<string, number>;
 };
@@ -55,14 +58,21 @@ function ensureWeek(map: Map<number, BankHistoryWeek>, week: number) {
   return row;
 }
 
-export function buildBankHistory(bankEntries: BankEntry[], sideBets: HistorySideBet[], bankResets: BankReset[] = []) {
+export function buildBankHistory(bankEntries: BankEntry[], sideBets: HistorySideBet[], bankResets: BankReset[] = [], football2026 = false) {
   const byWeek = new Map<number, BankHistoryWeek>();
   const gameMaps = new Map<number, Map<string, BankHistoryGame>>();
 
   for (const reset of bankResets) {
     const week = Number(reset.week);
     if (!Number.isFinite(week)) continue;
-    ensureWeek(byWeek, week).openingBalances[reset.user_id] = Number(reset.opening_balance || 0);
+    const opening = ensureWeek(byWeek, week);
+    opening.openingBalances[reset.user_id] = Number(reset.opening_balance || 0);
+    if (football2026 && week === 15 && Number(reset.opening_balance) === -5) {
+      (opening.openingAppCosts ||= {})[reset.user_id] = -5;
+      const prior = ensureWeek(byWeek, 14);
+      (prior.appCosts ||= {})[reset.user_id] = -5;
+      addAmount(prior.totals, reset.user_id, -5);
+    }
     if (reset.settlement_week != null && reset.settlement_amount != null) {
       const settlementWeek = Number(reset.settlement_week);
       const payout = Number(reset.settlement_amount);
@@ -84,7 +94,8 @@ export function buildBankHistory(bankEntries: BankEntry[], sideBets: HistorySide
 
   for (const bet of sideBets || []) {
     if (bet.status !== "settled" || bet.result === "push" || !bet.accepted_by || !bet.winner_id) continue;
-    const week = Number(bet.week);
+    const carryover = football2026 && Number(bet.week) === 14 && /panthers/i.test(String(bet.game?.away_team || bet.creator_team || '') + ' ' + String(bet.game?.home_team || bet.offered_team || '')) && /buccaneers/i.test(String(bet.game?.away_team || bet.creator_team || '') + ' ' + String(bet.game?.home_team || bet.offered_team || ''));
+    const week = carryover ? 15 : Number(bet.week);
     if (!Number.isFinite(week)) continue;
 
     const loserId = bet.winner_id === bet.creator_id ? bet.accepted_by : bet.creator_id;
@@ -113,6 +124,7 @@ export function buildBankHistory(bankEntries: BankEntry[], sideBets: HistorySide
     if (!game) {
       game = {
         historyKey,
+        ...(carryover ? { carryoverLabel: 'Week 14: MNF' } : {}),
         gameId: bet.game_id,
         league: String(bet.game?.league || ""),
         commenceTime: String(bet.game?.commence_time || ""),

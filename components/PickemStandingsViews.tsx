@@ -101,7 +101,7 @@ export function BankBalanceHistoryRow({ player, weeks, hideAcceptedBets = false 
     const payoutAmount = Object.prototype.hasOwnProperty.call(week.payoutAmounts || {}, player.id)
       ? Number(week.payoutAmounts[player.id] || 0)
       : null;
-    return { week: week.week, weeklyAmount, openingBalance, payoutAmount, games };
+    return { week: week.week, weeklyAmount, openingBalance, payoutAmount, games, appCost: week.appCosts?.[player.id], openingAppCost: week.openingAppCosts?.[player.id] };
   }).filter((week) => week.openingBalance != null || week.weeklyAmount != null || week.payoutAmount != null || week.games.length > 0);
 
   return <details className="bank-balance-player">
@@ -113,7 +113,7 @@ export function BankBalanceHistoryRow({ player, weeks, hideAcceptedBets = false 
     <div className="bank-balance-player-history">
       {!playerWeeks.length && <p className="muted bank-history-empty">No bank history yet.</p>}
       {playerWeeks.map((week) => {
-        const weekTotal = Number(week.openingBalance || 0) + Number(week.weeklyAmount || 0) + week.games.reduce((sum, game) => sum + game.playerAmount, 0);
+        const weekTotal = Number(week.openingBalance || 0) + Number(week.weeklyAmount || 0) + Number(week.appCost || 0) + week.games.reduce((sum, game) => sum + game.playerAmount, 0);
         return <Fragment key={week.week}>
         {week.payoutAmount != null && <div className="bank-history-week bank-history-payout">
           <div className="bank-history-payout-row">
@@ -130,13 +130,14 @@ export function BankBalanceHistoryRow({ player, weeks, hideAcceptedBets = false 
         </summary>
         <div className="bank-history-week-body">
           {week.openingBalance != null && Number(week.openingBalance) !== 0 && <div className="bank-history-line">
-            <span>Deposit</span>
+            <span>{week.openingAppCost != null ? 'App Cost' : 'Deposit'}</span>
             <strong className={week.openingBalance > 0 ? "money-pos" : week.openingBalance < 0 ? "money-neg" : "money-neutral"}><NumericText text={money(week.openingBalance)} /></strong>
           </div>}
           {week.weeklyAmount != null && <div className="bank-history-line">
             <span>Weekly Pick’em</span>
             <strong className={week.weeklyAmount > 0 ? "money-pos" : week.weeklyAmount < 0 ? "money-neg" : "money-neutral"}><NumericText text={money(week.weeklyAmount)} /></strong>
           </div>}
+          {week.appCost != null && <div className="bank-history-line"><span>App Cost</span><strong className="money-neg"><NumericText text={money(week.appCost)} /></strong></div>}
           {!hideAcceptedBets && week.games.map((game) => {
             const awayFull = teamDisplayName(game.league, game.awayTeam);
             const homeFull = teamDisplayName(game.league, game.homeTeam);
@@ -165,6 +166,7 @@ export function BankBalanceHistoryRow({ player, weeks, hideAcceptedBets = false 
             return <div className="bank-history-line bank-history-game-line" key={game.historyKey || game.gameId}>
               <span className="bank-history-game-copy">
                 <ResponsiveText full={fullMatchup} compact={compactMatchup} />
+                {game.carryoverLabel && <small>{game.carryoverLabel}</small>}
                 {game.playerBetCount > 1 && <small><NumericText text={`${game.playerBetCount} bets`} /></small>}
               </span>
               <strong className={game.playerAmount > 0 ? "money-pos" : game.playerAmount < 0 ? "money-neg" : "money-neutral"}><NumericText text={money(game.playerAmount)} /></strong>

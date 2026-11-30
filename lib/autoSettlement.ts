@@ -44,6 +44,12 @@ export async function settleWeekIfReady(supabase: SupabaseClient, week: number, 
     ]);
     if (memberError) throw new Error(memberError.message);
     if (picksError) throw new Error(picksError.message);
+    const historicalFootball = season.group_id === "672ff90c-9687-477e-bad7-b915eae4719f" && Number(season.season_year) === 2026 && week <= 14;
+    if (historicalFootball) {
+      const historical = await supabase.from("group_members").select("profile:profiles(id,display_name)").eq("group_id", season.group_id).eq("profile_id", "2840fdcb-d457-4533-97e0-d917b0c03bc9").maybeSingle();
+      if (historical.error) throw new Error(historical.error.message);
+      if (historical.data && memberships) memberships.push(historical.data);
+    }
     const profiles = (memberships || []).flatMap((row: any) => {
       const profile = Array.isArray(row.profile) ? row.profile[0] : row.profile;
       return profile ? [profile] : [];
@@ -70,7 +76,7 @@ export async function settleWeekIfReady(supabase: SupabaseClient, week: number, 
     if (!ready) continue;
 
     const standings = computeGroupStandings(profiles, (picks || []) as any, season.rules);
-    const bankRules = season.rules?.weeklyBank || {};
+    const bankRules = historicalFootball ? { ...season.rules?.weeklyBank, positions: 8, first: 40, second: 20, third: 0, fourth: 0, fifth: 0, sixth: -10, seventh: -20, eighth: -30, perfectPayouts: {first:60,second:20,third:0,fourth:0,fifth:0,sixth:-15,seventh:-25,eighth:-40} } : season.rules?.weeklyBank || {};
     let settlement: { amounts: Map<string, number>; notes: Map<string, string>; perfect?: boolean };
 
     if (bankRules.mode === "winner_take_all") {

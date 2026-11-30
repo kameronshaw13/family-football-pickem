@@ -244,7 +244,12 @@ export async function GET(req: NextRequest) {
       for (const bet of allSideBets) if (expired.has(bet.id)) bet.status = "expired";
     }
 
-    const profiles = context.members;
+    const historicalFootball = context.group.slug === "friends" && context.seasonYear === 2026;
+    const historicalMember = historicalFootball ? await supabase.from("profiles").select("id,username,display_name,is_admin").eq("id","2840fdcb-d457-4533-97e0-d917b0c03bc9").maybeSingle() : null;
+    if (historicalMember?.error) throw new Error(historicalMember.error.message);
+    const historicalProfiles = historicalMember?.data && !context.members.some(p => p.id === historicalMember.data?.id) ? [...context.members, historicalMember.data] : context.members;
+    const profiles = historicalFootball && week <= 14 ? historicalProfiles : context.members;
+    const bankProfiles = context.members;
     const lockedByWeek = new Map<number, any[]>();
     for (const pick of lockedRows) {
       const pickWeek = Number(pick.week);
@@ -253,9 +258,9 @@ export async function GET(req: NextRequest) {
       else lockedByWeek.set(pickWeek, [pick]);
     }
     const weeklyStandingsByWeek = Object.fromEntries(
-      standingsWeeks.map((standingWeek) => [String(standingWeek), computeGroupStandings(profiles, lockedByWeek.get(standingWeek) || [], context.rules)])
+      standingsWeeks.map((standingWeek) => [String(standingWeek), computeGroupStandings(historicalFootball && standingWeek <= 14 ? historicalProfiles : context.members, lockedByWeek.get(standingWeek) || [], context.rules)])
     );
-    const standings = computeGroupStandings(profiles, lockedRows as any, context.rules);
+    const standings = computeGroupStandings(context.members, lockedRows as any, context.rules);
     const visiblePicks = (picksResult.data || []).map((pick: any) => ({ ...pick, game: gameById.get(pick.game_id) || pick.game }));
     const dismissedSideBetIds = new Set((sideBetDismissalResult.data || []).map((row: any) => row.side_bet_id));
     const sideBets = allSideBets.filter((bet: any) =>
@@ -284,8 +289,8 @@ export async function GET(req: NextRequest) {
       }
     }
     const bankResets = ["friends", "friends-basketball"].includes(context.group.slug) ? (bankResetResult.data || []) : [];
-    const bankHistory = buildBankHistory(bankResult.data || [], allSideBets, bankResets);
-    const bankBalances = Object.fromEntries(profiles.map((profile) => {
+    const bankHistory = buildBankHistory(bankResult.data || [], allSideBets, bankResets, historicalFootball);
+    const bankBalances = Object.fromEntries(bankProfiles.map((profile) => {
       const latestReset = bankResets
         .filter((reset: any) => reset.user_id === profile.id)
         .sort((a: any, b: any) => Number(b.week) - Number(a.week))[0];
@@ -319,6 +324,7 @@ export async function GET(req: NextRequest) {
         manualAmount: context.rules?.sideBets?.amountEntry === "free"
       },
       profiles,
+      bankProfiles,
       games,
       ...(context.group.slug === "shaw-family" ? { sideBetGames } : {}),
       picks: visiblePicks,

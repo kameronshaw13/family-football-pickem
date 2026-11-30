@@ -1140,7 +1140,7 @@ export default function PickemApp({ appSlug = "shaw-family" }: { appSlug?: AppSl
     navNotificationCounts
   } = navigationNotificationCounts(notificationCounts, hideAcceptedBets, previewActive);
   const bankTotals = bankLeaderboardTotals({
-    profiles,
+    profiles: previewActive || !data.bankBalances ? profiles : profiles.filter(profile => Object.prototype.hasOwnProperty.call(data.bankBalances, profile.id)),
     entries: viewedBankEntries,
     sideBetBankTotals: viewedSideBetBankTotals,
     bankBalances: data.bankBalances,
