@@ -9,6 +9,7 @@ import GameDetailClose from "@/components/GameDetailClose";
 import MatchupCardFrame from "@/components/MatchupCardFrame";
 import NumericText from "@/components/NumericText";
 import { BoardTeamIdentity, matchupSeparator, timeText } from "@/components/PickemPresentationShared";
+import { formatOrdinalDate, matchupDateFormatter } from "@/lib/displayDates";
 import { gameDayKey } from "@/lib/gameBoardStatus";
 import MenuSelect from "@/components/MenuSelect";
 import type { Game, Pick as SavedPick } from "@/lib/types";
@@ -18,10 +19,8 @@ type Candidate = Pick<Game, "id" | "away_team" | "home_team" | "commence_time" |
 type Ballot = { week: number; closes: string; games: Candidate[]; votes: string[] };
 export type FeaturedData = { week: number; ballots: Ballot[]; requiredGames: Game[] };
 
-const dayLabel = new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", weekday: "short", month: "short", day: "numeric" });
-const closeTime = new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
-function tipoff(iso: string) {
- return `${dayLabel.format(new Date(iso)).replace(",", "")} · ${timeText(iso)} CT`;
+function matchupDate(iso: string) {
+ return formatOrdinalDate(matchupDateFormatter, new Date(iso));
 }
 function matchupName(game: Candidate) {
  return game.away_team + matchupSeparator(game) + game.home_team;
@@ -134,7 +133,7 @@ export default function BasketballFeatured({ data, week, picks, games, onPick, o
    const count = (drafts[entry.week] ?? entry.votes).length;
    return <button type="button" key={entry.week} className="settings-card settings-row-heading featured-vote-entry" onClick={() => openBallot(entry.week)}>
     <span className="settings-leading-icon"><Vote size={17} aria-hidden="true" /></span>
-    <span className="settings-row-copy"><strong>Vote for Week {entry.week} Games of the Week</strong><span>Closes {closeTime.format(new Date(entry.closes))} CT</span></span>
+    <span className="settings-row-copy"><strong>Vote for Week {entry.week} Games of the Week</strong><span>Closes {matchupDate(entry.closes)} CT</span></span>
     <span className="featured-vote-count"><NumericText text={`${count}/2`} /><ChevronRight size={17} aria-hidden="true" /></span>
    </button>;
   })}
@@ -146,7 +145,7 @@ export default function BasketballFeatured({ data, week, picks, games, onPick, o
      const pick = picks.find(p => p.game_id === game.id);
      const locked = Date.now() >= new Date(game.commence_time).getTime() || pick?.status === "locked";
      return <MatchupCardFrame key={game.id}>
-      <div className="game-head compact-game-head"><span className="game-time"><NumericText text={tipoff(game.commence_time)} /></span></div>
+      <div className="game-head compact-game-head"><span className="game-time"><NumericText text={matchupDate(game.commence_time)} /></span></div>
       <div className="stacked-matchup" data-neutral-site={game.neutral_site || undefined} role="group" aria-label={matchupName(game)}>
        {(["away", "home"] as const).map(side => {
         const team = game[`${side}_team`];
@@ -172,11 +171,11 @@ export default function BasketballFeatured({ data, week, picks, games, onPick, o
    </header>
    <div className="player-profile-content">
     <section className="panel picks-panel board-view featured-vote-board">
-     <div className="notice-card week-opening-notice">Voting closes <NumericText text={closeTime.format(new Date(ballot.closes))} /> CT.</div>
+     <div className="notice-card week-opening-notice">Voting closes <NumericText text={matchupDate(ballot.closes)} /> CT.</div>
      <div className="picks-top-controls board-sticky-controls">
       <div className="view-select-row board-filter-row">
        <MenuSelect value={leagueFilter} onChange={value => { setLeagueFilter(value); if (value === "NBA") setConferenceFilter("ALL"); }} ariaLabel="Filter basketball league" sections={[{ options: [{ value: "ALL", label: "All Sports" }, { value: "CBB", label: "CBB" }, { value: "NBA", label: "NBA" }] }]} className="compact-select status-select" />
-       <MenuSelect value={conferenceFilter} onChange={setConferenceFilter} ariaLabel="Filter college basketball conference" disabled={leagueFilter === "NBA"} sections={conferenceSections} className="compact-select league-select" />
+       <MenuSelect value={conferenceFilter} onChange={setConferenceFilter} ariaLabel="Filter college basketball conference" disabled={leagueFilter === "NBA"} sections={conferenceSections} className="compact-select league-select context-select" />
        <MenuSelect value={rankFilter} onChange={setRankFilter} ariaLabel="Filter ranked basketball games" sections={[{ options: [{ value: "ALL", label: "All Ranks" }, { value: "TOP25", label: "Top 25" }] }]} className="compact-select context-select" />
       </div>
       <BoardDaySelector days={days} value={dayFilter} today={gameDayKey(new Date().toISOString())} onChange={setDayFilter} includeAll />
@@ -189,19 +188,20 @@ export default function BasketballFeatured({ data, week, picks, games, onPick, o
       {visible.length > 0 && <div className="game-list">
        {visible.map(game => {
         const checked = selected.includes(game.id);
-        return <MatchupCardFrame className="featured-vote-game" key={game.id}>
+        return <MatchupCardFrame key={game.id}>
          <div className="game-head compact-game-head">
-          <span className="game-time"><NumericText text={tipoff(game.commence_time)} /> · {game.league}</span>
-          <button type="button" disabled={busy || (selected.length >= 2 && !checked)}
-           className="matchup-preview-trigger featured-vote-trigger" aria-label={`Vote for ${matchupName(game)}`}
-           aria-pressed={checked} onClick={() => toggle(game.id)}>
-           <span>{checked && <Check size={15} aria-hidden="true" />}{checked ? "Selected" : "Vote"}</span>
-          </button>
+          <span className="game-time"><NumericText text={dayFilter === "ALL" ? matchupDate(game.commence_time) : timeText(game.commence_time)} /></span>
+          <span className="game-time">{game.league}</span>
          </div>
-         <div className="stacked-matchup" data-neutral-site={game.neutral_site || undefined}>
+         <div className="stacked-matchup featured-vote-matchup" data-neutral-site={game.neutral_site || undefined}>
           {(["away", "home"] as const).map(side => <div key={side} className={`team-row ${side}-row${checked ? " picked-side" : ""}`}>
            <BoardTeamIdentity game={game} team={game[`${side}_team`]} />
           </div>)}
+          <button type="button" disabled={busy || (selected.length >= 2 && !checked)}
+           className="featured-vote-trigger" aria-label={`Vote for ${matchupName(game)}`}
+           aria-pressed={checked} onClick={() => toggle(game.id)}>
+           <span className="featured-vote-circle" aria-hidden="true">{checked ? <Check size={17} /> : <Vote size={15} />}</span>
+          </button>
          </div>
         </MatchupCardFrame>;
        })}

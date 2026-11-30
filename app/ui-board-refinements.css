@@ -939,18 +939,36 @@ html[data-theme="dark"] .picks-panel .board-filter-row .custom-select-option.sel
   padding: var(--space-2) 0;
 }
 .featured-vote-search .input { width: 100%; }
-.featured-vote-game { position: relative; }
-.picks-panel .featured-vote-game > .game-head { position: static; }
-.featured-vote-trigger { position: static; }
-.featured-vote-trigger > span { gap: var(--space-1); }
-.featured-vote-trigger::after {
+.featured-vote-matchup { position: relative; }
+.picks-panel .featured-vote-matchup .team-row { grid-template-columns: var(--card-logo-column) minmax(0, 1fr); }
+.featured-vote-trigger {
   position: absolute;
   z-index: 3;
   inset: 0;
-  content: "";
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
 }
-.featured-vote-trigger:disabled::after { cursor: default; }
-.featured-vote-board .stacked-matchup .team-row { grid-template-columns: 38px minmax(0, 1fr); }
+.featured-vote-circle {
+  display: grid;
+  width: 30px;
+  aspect-ratio: 1;
+  place-items: center;
+  border: var(--ui-divider-section);
+  border-radius: var(--ui-radius-circle);
+  background: var(--matchup-team-surface);
+  color: var(--muted);
+}
+.featured-vote-trigger:disabled { cursor: default; }
+.featured-vote-trigger[aria-pressed="true"] .featured-vote-circle {
+  border-color: var(--blue);
+  background: var(--blue-soft);
+  color: var(--ink);
+}
+.featured-vote-trigger:focus-visible .featured-vote-circle { outline: 2px solid var(--blue); }
 .featured-vote-footer {
   border-top: var(--ui-divider-section);
   background: var(--panel);
