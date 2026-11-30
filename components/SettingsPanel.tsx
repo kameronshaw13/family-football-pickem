@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { ChevronDown, ChevronRight, KeyRound, LogOut, Moon, ScrollText, Sun, UserRound } from "lucide-react";
 import type { Profile } from "@/lib/types";
 import type { AppSlug } from "@/lib/rulePresentation";
+import type { PickemAppSlug } from "@/lib/authUsers";
 import NumericText from "@/components/NumericText";
 import PushNotificationControls from "@/components/PushNotificationControls";
 import AppOpenActivity from "@/components/AppOpenActivity";
@@ -51,7 +52,7 @@ export default function SettingsPanel({
   onCountsChanged: (counts: Record<string, number>) => void;
   hideAcceptedBets: boolean;
   onHideAcceptedBetsChange: (hidden: boolean) => void;
-  selectedLeagueSlug: AppSlug;
+  selectedLeagueSlug: PickemAppSlug;
   onLeagueSelect: (league: LeagueMembership) => void;
 }) {
   const [theme, setTheme] = useState<Theme>("light");
