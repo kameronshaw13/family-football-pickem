@@ -1,3 +1,4 @@
+import {getFeaturedIds} from "@/lib/basketballFeatured";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getProfileFromRequest } from "@/lib/authServer";
@@ -130,6 +131,9 @@ export async function POST(req: NextRequest) {
     const cfb = regular.filter((pick: any) => pick.game?.league === "CFB").length;
     const nfl = regular.filter((pick: any) => pick.game?.league === "NFL").length;
     const rule = getGroupWeekRule(context, body.week);
+    const featuredIds=await getFeaturedIds(supabase,context,body.week,now);
+    if(featuredIds.length && dogs.some(p=>featuredIds.includes((p.game as any)?.id)))return NextResponse.json({ok:false,error:"Games of the Week must be spread picks."},{status:409});
+    if(featuredIds.length && regular.filter(p=>!featuredIds.includes((p.game as any)?.id)).length>8)return NextResponse.json({ok:false,error:"Choose up to eight free-choice spread picks."},{status:409});
     if (regular.length > rule.regularTotal) return NextResponse.json({ ok: false, error: `This week allows ${rule.regularTotal} regular picks.` }, { status: 409 });
     if (dogs.length > rule.underdogTotal) return NextResponse.json({ ok: false, error: `Only ${rule.underdogTotal} underdog pick${rule.underdogTotal === 1 ? " is" : "s are"} allowed.` }, { status: 409 });
     if (cfb > rule.regularTotal - rule.nflMinimum) return NextResponse.json({ ok: false, error: `This week requires ${rule.nflMinimum} NFL regular pick${rule.nflMinimum === 1 ? "" : "s"}.` }, { status: 409 });

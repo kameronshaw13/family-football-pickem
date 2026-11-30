@@ -110,6 +110,7 @@ export function getGroupWeekRule(context: GroupContext, week: number): WeekRule 
   const fallback = getWeekRule(week);
   const pickRules = context.rules?.pickRules || {};
   const configured = pickRules.weekOverrides?.[String(week)] || pickRules.default || {};
+  if (context.rules?.basketballFeatured?.enabled && week >= 5) return { ...fallback, ...configured, regularTotal:10, underdogTotal:1 };
   return {
     ...fallback,
     regularTotal: Number.isFinite(Number(configured.regularTotal)) ? Number(configured.regularTotal) : fallback.regularTotal,

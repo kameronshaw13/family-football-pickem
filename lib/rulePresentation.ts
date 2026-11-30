@@ -103,7 +103,7 @@ export function ruleSections(appSlug: AppSlug | "bowl-challenge", rules: GroupRu
     const sections = ruleSections("friends", rules);
     return sections.map((section) => {
       if (section.title === "Season Schedule") return { ...section, items: ["November 1, 2026–April 11, 2027. Opening week is November 1–8; later weeks run Monday–Sunday, Central Time."] };
-      if (section.title === "Weekly Card") return { ...section, items: ["Normally: 5 CBB/NBA spread picks plus 1 dog.", "Week 4 (November 23–29): 10 regular spread picks plus 1 dog.", "A perfect regular card earns the bonus."] };
+      if (section.title === "Weekly Card") return { ...section, items: ["Weeks 1–3: 5 regular spread picks plus 1 dog.", "Week 4: 10 regular spread picks plus 1 dog.", "Week 5 onward: 8 free-choice spread picks, 2 Games of the Week spread picks, and 1 dog.", "Vote for next week’s matchups Monday–Sunday; voting closes Monday at 12:00 AM Central. Week 5 voting closes December 1 at 12:00 AM Central.", "A perfect regular card earns the bonus."] };
       if (section.title === "Eligible Games") return { ...section, items: ["NBA regular season and Division I men's college games count, including conference tournaments and March Madness."] };
       if (section.title === "Pick Locks") return { ...section, items: [pickLocks[0], "Picks and lines lock 1 hour before tipoff."] };
       if (section.title === "Weekly Bank") return { ...section, items: [...section.items, "March Madness weeks (March 15–April 11) double every weekly payout after ties and perfect-week adjustments."] };
