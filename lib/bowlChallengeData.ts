@@ -96,12 +96,18 @@ export async function syncBowlGames() {
 
 export async function gradeBowlPicks() {
   const {data:rows,error}=await db().from("bowl_challenge_picks")
-    .select("id,game_id,market,side,selected_line,potential_points,graded_at,game:games(final_home_score,final_away_score,event_status,commence_time)")
+    .select("id,game_id,market,side,selected_line,potential_points,graded_at")
     .is("graded_at",null);
   if(error) throw new Error(error.message);
+  const gameIds=Array.from(new Set((rows||[]).map((p:any)=>p.game_id)));
+  const {data:finished,error:gameError}=gameIds.length
+    ? await db().from("games").select("id,final_home_score,final_away_score,event_status,commence_time").in("id",gameIds)
+    : {data:[],error:null};
+  if(gameError) throw new Error(gameError.message);
+  const gamesById=new Map((finished||[]).map((g:any)=>[g.id,g]));
   let graded=0;
   for(const pick of rows || []) {
-    const game:any=Array.isArray(pick.game)?pick.game[0]:pick.game;
+    const game:any=gamesById.get(pick.game_id);
     const home=game?.final_home_score,away=game?.final_away_score;
     // Scores are only authoritative after ESPN's final state, never during live play.
     if(home==null || away==null || !/final|post/i.test(String(game?.event_status||""))) continue;
