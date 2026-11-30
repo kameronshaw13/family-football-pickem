@@ -1652,7 +1652,7 @@ export default function PickemApp({ appSlug = "shaw-family" }: { appSlug?: AppSl
       {tab === "standings" && <section className="panel standings-panel">
         <SectionTabs items={[{ id: "standings", label: "Standings" }, { id: "bank", label: "Bank", badge: bankNotificationCount }]} value={standingsView} onChange={(value) => setStandingsView(value as StandingsView)} />
         {standingsView === "standings" && <>
-          <div className="scoreboard-heading"><h2>Season Standings</h2></div>
+          <div className="scoreboard-heading" style={{justifyContent:"center",textAlign:"center"}}><h2 style={{width:"100%",textAlign:"center"}}>Season Standings</h2></div>
           <Leaderboard rows={seasonStandings} pointsMode={pointsMode} />
           <div className="subsection weekly-standings">
             <div className="standings-heading-row"><h2>Weekly Standings</h2>{previewActive ? <span className="test-standings-label">Test Week</span> : null}</div>
@@ -1660,7 +1660,7 @@ export default function PickemApp({ appSlug = "shaw-family" }: { appSlug?: AppSl
           </div>
         </>}
         {standingsView === "bank" && <>
-          <div className="scoreboard-heading"><h2>Bank Balances</h2></div>
+          <div className="scoreboard-heading" style={{justifyContent:"center",textAlign:"center"}}><h2 style={{width:"100%",textAlign:"center"}}>Bank Balances</h2></div>
           {data.activeGroup?.slug === "other-family" && data.groupMoney && <GroupMoneyControls
             week={Number(data.week)}
             weeklyAmount={Number(data.groupMoney.weeklyAmount || 0)}
