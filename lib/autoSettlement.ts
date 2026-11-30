@@ -17,6 +17,7 @@ function configuredWeekRule(rules: any, week: number) {
   const fallback = getWeekRule(week);
   const pickRules = rules?.pickRules || {};
   const configured = pickRules.weekOverrides?.[String(week)] || pickRules.default || {};
+  if (rules?.basketballFeatured?.enabled && week >= 5) return { ...fallback, ...configured, regularTotal:10, underdogTotal:1 };
   return {
     ...fallback,
     regularTotal: Number.isFinite(Number(configured.regularTotal)) ? Number(configured.regularTotal) : fallback.regularTotal,
