@@ -23,7 +23,19 @@ export async function bowlContext(profileId: string) {
 
 /** Uses ESPN's event metadata rather than assuming a neutral-site stadium identifies a CFP game. */
 async function phaseFromEspn(game: Game): Promise<{phase:Phase;label:string|null}> {
-  if (new Date(game.commence_time) < new Date("2026-12-07T00:00:00-06:00")) return {phase:"conference",label:"Conference Championships"};
+  const kickoff=new Date(game.commence_time);
+  if (kickoff < new Date("2026-12-07T00:00:00-06:00")) return {phase:"conference",label:"Conference Championships"};
+  // Official 2026-27 CFP calendar (first round, quarterfinals, semifinals, title).
+  // Certain neutral-site ESPN summaries show only the bowl name, so dates are
+  // authoritative for the 2026 CFP games and not the home/away designation.
+  const date=new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York",year:"numeric",
+    month:"2-digit",day:"2-digit"}).format(kickoff);
+  const cfpDates=new Set(["2026-12-18","2026-12-19","2026-12-30","2027-01-01",
+    "2027-01-14","2027-01-15","2027-01-25"]);
+  if(cfpDates.has(date))return {phase:"cfp",label:date==="2027-01-25"?
+    "CFP National Championship":date==="2026-12-18"||date==="2026-12-19"?
+    "CFP First Round":date==="2027-01-14"||date==="2027-01-15"?
+    "CFP Semifinal":"CFP Quarterfinal"};
   try {
     if (!game.espn_event_id) return {phase:"bowl",label:null};
     const url = "https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=" + encodeURIComponent(game.espn_event_id);
