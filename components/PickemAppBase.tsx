@@ -1113,7 +1113,7 @@ export default function PickemApp({ appSlug = "shaw-family" }: { appSlug?: AppSl
   const myRegular = orderCardPicks(cardPicks.filter((p) => p.pick_type === "regular"), viewedGames, pointsMode);
   const myUnderdog = cardPicks.find((p) => p.pick_type === "underdog");
   const regularCounts = countRegularByLeague(cardPicks, viewedGames);
-  const seasonStandings = standingsActive ? (previewActive ? testWeek!.standings : completeSeasonStandings(profiles, standings)) : [];
+  const seasonStandings = standingsActive ? (previewActive ? testWeek!.standings : completeSeasonStandings(appSlug === 'friends' ? profiles.filter(profile => standings.some(row => row.user_id === profile.id)) : profiles, standings)) : [];
   const weeklyStandings = !standingsActive
     ? []
     : previewActive
