@@ -9,13 +9,14 @@ export type LeagueMembership = {
   role: "owner" | "admin" | "member";
 };
 
-const LEAGUE_ORDER: PickemAppSlug[] = ["shaw-family", "other-family", "friends", "friends-basketball"];
+const LEAGUE_ORDER: PickemAppSlug[] = ["shaw-family", "other-family", "friends", "friends-basketball", "bowl-challenge"];
 
 const LEAGUE_NAMES: Record<PickemAppSlug, string> = {
   "shaw-family": "Shaw Family Football",
   friends: "Just Cover Football",
   "friends-basketball": "Just Cover Basketball",
-  "other-family": "Caleb’s Family Football"
+  "other-family": "Caleb’s Family Football",
+  "bowl-challenge": "Bowl Challenge"
 };
 
 export function leagueNameForSlug(slug: PickemAppSlug): string {

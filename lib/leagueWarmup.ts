@@ -6,7 +6,7 @@ import { appDataCacheKey, readCachedAppData, type AppData, type AppDataCacheEntr
 const inFlight = new Map<string, Promise<boolean>>();
 
 export function warmLeagueData(slug: PickemAppSlug, week: number | null = null): Promise<boolean> {
-  if (typeof window === "undefined") return Promise.resolve(false);
+  if (typeof window === "undefined" || slug === "bowl-challenge") return Promise.resolve(false);
   if (readCachedAppData(slug, week)) return Promise.resolve(true);
   const key = appDataCacheKey(slug, week);
   const pending = inFlight.get(key);

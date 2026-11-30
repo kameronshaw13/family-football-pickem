@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 
-type AppSlug = "shaw-family" | "other-family" | "friends" | "friends-basketball";
+type AppSlug = "shaw-family" | "other-family" | "friends" | "friends-basketball" | "bowl-challenge";
 
 export default function RouteAppBootstrap({ slug }: { slug: AppSlug }) {
   useEffect(() => {
