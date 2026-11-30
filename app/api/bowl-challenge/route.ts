@@ -67,7 +67,7 @@ export async function POST(req:NextRequest){
    const body=bodySchema.parse(await req.json());
    const supabase=getSupabaseAdmin();
    if(body.action==="tiebreak"){
-     const cutoff=new Date("2027-01-25T00:00:00-06:00");
+     const cutoff=new Date("2027-01-25T18:30:00-06:00");
      if(Date.now()>=cutoff.getTime()) throw Object.assign(new Error("Championship tiebreak is locked."),{status:409});
      const {error}=await supabase.from("bowl_challenge_tiebreakers")
        .upsert({group_id:group.id,profile_id:profile.id,predicted_combined_score:body.total,updated_at:new Date().toISOString()});
