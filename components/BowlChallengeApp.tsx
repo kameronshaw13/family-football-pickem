@@ -115,9 +115,8 @@ export default function BowlChallengeApp(){
                 {timeZone:"America/Chicago",weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}
                 {game.bowl.phase==="cfp"&&<strong>2× POINTS</strong>}
               </div>
-              <div className="bowl-matchup"><Team game={game} side="away"/><span>at</span><Team game={game} side="home"/></div>
               <div className="bowl-pick-market">
-                <div className="bowl-market-head"><span>TEAM</span><span>SPREAD</span><span>MONEYLINE</span></div>
+                <div className="bowl-market-head"><span>Matchup</span><span>Spread</span><span>Moneyline</span></div>
                 {(["away","home"] as const).map(side=>{
                   const team=side==="away"?game.away_team:game.home_team;
                   return <div className="bowl-market-team" key={side}>
@@ -147,7 +146,7 @@ export default function BowlChallengeApp(){
                 </div>}
               </div>
               {pick&&<div className="bowl-selection">Your pick: {pickLabel(game,pick)} · {pick.result==="pending"?"Potential "+Number(pick.potential_points).toFixed(2)+" pts":pick.result+" · "+Number(pick.earned_points).toFixed(2)+" pts"}</div>}
-              <button className="bowl-preview" onClick={()=>setPreview(game)}>Matchup Preview / GameTracker</button>
+              <button className="bowl-preview" onClick={()=>setPreview(game)}>{locked ? "GameTracker" : "Matchup Preview"}</button>
             </article>;
            })}
          </section>;
