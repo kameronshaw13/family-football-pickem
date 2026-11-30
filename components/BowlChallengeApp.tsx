@@ -116,12 +116,36 @@ export default function BowlChallengeApp(){
                 {game.bowl.phase==="cfp"&&<strong>2× POINTS</strong>}
               </div>
               <div className="bowl-matchup"><Team game={game} side="away"/><span>at</span><Team game={game} side="home"/></div>
-              <div className="bowl-options">{all.map(choice=>{
-               const chosen=pick?.market===choice.market&&pick?.side===choice.side;
-               return <button key={choice.market+choice.side} className={chosen?"chosen":""}
-                disabled={locked||Boolean(busy)} onClick={()=>void save({action:"save",gameId:game.id,market:choice.market,side:choice.side},game.id)}>
-                <span>{choice.text}</span><small>{choice.points.toFixed(2)} pts</small></button>;
-              })}</div>
+              <div className="bowl-pick-market">
+                <div className="bowl-market-head"><span>TEAM</span><span>SPREAD</span><span>MONEYLINE</span></div>
+                {(["away","home"] as const).map(side=>{
+                  const team=side==="away"?game.away_team:game.home_team;
+                  return <div className="bowl-market-team" key={side}>
+                    <Team game={game} side={side}/>
+                    {(["spread","moneyline"] as const).map(market=>{
+                      const choice=all.find(item=>item.market===market&&item.side===side);
+                      const chosen=pick?.market===market&&pick?.side===side;
+                      return choice?<button key={market} className={"bowl-market-choice"+(chosen?" chosen":"")}
+                        aria-pressed={chosen} disabled={locked||Boolean(busy)}
+                        onClick={()=>void save({action:"save",gameId:game.id,market,side},game.id)}>
+                        <b>{market==="spread"?choice.text.slice(team.length).trim():"ML"}</b>
+                        <small>{choice.points.toFixed(2)} pts</small>
+                      </button>:<span key={market} className="bowl-market-unavailable">—</span>;
+                    })}
+                  </div>;
+                })}
+                {all.some(choice=>choice.market==="total")&&<div className="bowl-total-row">
+                  <div className="bowl-total-label">TOTAL</div>
+                  {all.filter(choice=>choice.market==="total").map(choice=>{
+                    const chosen=pick?.market===choice.market&&pick?.side===choice.side;
+                    return <button key={choice.side} className={"bowl-market-choice"+(chosen?" chosen":"")}
+                      aria-pressed={chosen} disabled={locked||Boolean(busy)}
+                      onClick={()=>void save({action:"save",gameId:game.id,market:choice.market,side:choice.side},game.id)}>
+                      <b>{choice.text}</b><small>{choice.points.toFixed(2)} pts</small>
+                    </button>;
+                  })}
+                </div>}
+              </div>
               {pick&&<div className="bowl-selection">Your pick: {pickLabel(game,pick)} · {pick.result==="pending"?"Potential "+Number(pick.potential_points).toFixed(2)+" pts":pick.result+" · "+Number(pick.earned_points).toFixed(2)+" pts"}</div>}
               <button className="bowl-preview" onClick={()=>setPreview(game)}>Matchup Preview / GameTracker</button>
             </article>;
