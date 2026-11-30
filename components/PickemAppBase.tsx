@@ -510,6 +510,7 @@ export default function PickemApp({ appSlug = "shaw-family" }: { appSlug?: AppSl
     if (!selectedLeague || selectedLeague.slug === appSlug) return;
     let active = true;
     const slug = selectedLeague.slug;
+    if (slug === "bowl-challenge") return;
     const week = selectedWeekOverride;
     const cached = readCachedAppData(slug, week);
     if (cached?.groupRules) setSelectedLeagueRules({ slug, rules: cached.groupRules });
