@@ -1,5 +1,6 @@
 "use client";
 
+import BasketballFeatured, {loadFeatured,type FeaturedData} from "@/components/BasketballFeatured";
 import { buildTestWeek } from "@/lib/demoWeekFixture";
 import { pickCardSignature, completeSeasonStandings } from "@/lib/standingsDisplay";
 import RuleItem from "@/components/RuleItem";
@@ -214,6 +215,9 @@ export default function PickemApp({ appSlug = "shaw-family" }: { appSlug?: AppSl
   const [favoriteGames, setFavoriteGames] = useState<string[]>([]);
   const [dogValueFilter, setDogValueFilter] = useState<DogValueFilter>("ALL");
   const [data, setData] = useState<AppData | null>(null);
+  const [featured,setFeatured]=useState<FeaturedData|null>(null);
+  const refreshFeatured=useCallback(()=>{if(appSlug==="friends-basketball")void loadFeatured().then(setFeatured).catch(()=>{});},[appSlug]);
+  useEffect(()=>{refreshFeatured();const timer=setInterval(refreshFeatured,60000);return()=>clearInterval(timer);},[refreshFeatured]);
   const [matchupPreviewGame, setMatchupPreviewGame] = useState<Game | null>(null);
   const closeMatchupPreview = useCallback(() => setMatchupPreviewGame(null), []);
   // Keep an open tracker synced to the same live game object as the Pick Board.
@@ -1316,6 +1320,9 @@ export default function PickemApp({ appSlug = "shaw-family" }: { appSlug?: AppSl
     const nextRegular = nextCard.filter((pick) => pick.pick_type === "regular");
     const nextDogs = nextCard.filter((pick) => pick.pick_type === "underdog");
     const counts = countRegularByLeague(nextCard, games);
+    const requiredIds=featured?.week===data.week?featured.requiredGames.map(g=>g.id):[];
+    if(requiredIds.includes(game.id)&&pickType==="underdog")return notify("Games of the Week must be spread picks.","error");
+    if(requiredIds.length && nextRegular.filter(p=>!requiredIds.includes(p.game_id)).length>8)return notify("Choose up to eight free-choice spread picks.","error");
     if (nextRegular.length > rule.regularTotal) return notify(`This week allows ${rule.regularTotal} regular picks.`, "error");
     if (nextDogs.length > rule.underdogTotal) return notify("Only one underdog pick is allowed.", "error");
     if (counts.cfb > rule.regularTotal - rule.nflMinimum) return notify(`This week requires ${rule.nflMinimum} NFL regular pick${rule.nflMinimum === 1 ? "" : "s"}.`, "error");
@@ -1613,6 +1620,7 @@ export default function PickemApp({ appSlug = "shaw-family" }: { appSlug?: AppSl
       {tab === "card" && <section className="panel card-panel">
         <SectionTabs items={[{ id: "mine", label: "My Card", badge: myCardNotificationCount }, { id: "group", label: "League Cards", badge: leagueCardsNotificationCount }]} value={cardView} onChange={(value) => setCardView(value as CardView)} />
         {cardView === "mine" && <>
+          {appSlug==="friends-basketball"&&!previewActive&&<BasketballFeatured data={featured} week={data.week} picks={cardPicks} games={viewedGames} onPick={(game,team)=>addPick(game,team,"regular")} onRefresh={refreshFeatured}/>}
           {!hideCardProgress && <CardProgress rule={rule} counts={regularCounts} hasDog={Boolean(myUnderdog)} dirty={stagedPicks !== null} />}
           <PickList
             picks={myUnderdog ? [...myRegular, myUnderdog] : myRegular}
