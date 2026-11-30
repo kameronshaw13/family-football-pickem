@@ -1,3 +1,4 @@
+import { gradeBowlPicks, syncBowlGames } from "@/lib/bowlChallengeData";
 import { finalizeIncompleteCardsAfterWeekendLock } from "@/lib/finalizeIncompleteCards";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
@@ -131,6 +132,13 @@ export async function GET(req: NextRequest) {
       if (settlement.settled) weeksSettled.add(week);
     }
     const seasonSettlement = await settleSeasonIfReady(supabase, now);
+    let bowlPicksGraded = 0;
+    try {
+      if (now >= new Date("2026-12-04T00:00:00-06:00") && now < new Date("2027-02-01T00:00:00-06:00")) {
+        await syncBowlGames();
+        bowlPicksGraded = await gradeBowlPicks();
+      }
+    } catch (error) { console.error("Bowl Challenge refresh failed", error); }
 
     return NextResponse.json({
       ok: true,
@@ -140,6 +148,7 @@ export async function GET(req: NextRequest) {
       gamesFinalized,
       gamesRecovered: recoveryGames.size,
       picksGraded,
+      bowlPicksGraded,
       sideBetsGraded,
       pushRetry,
       weeksCheckedForSettlement: Array.from(weeksToSettle),
