@@ -111,20 +111,31 @@ export default function BowlChallengeApp(){
             const pick=myByGame.get(game.id),locked=Date.now()>=new Date(game.commence_time).getTime();
             const all=options(game);
             return <article className="bowl-game" key={game.id}>
-              <div className="bowl-game-time">{new Date(game.commence_time).toLocaleString("en-US",
-                {timeZone:"America/Chicago",weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}
+              <div className="bowl-game-time">
+                <span>{new Date(game.commence_time).toLocaleString("en-US",
+                  {timeZone:"America/Chicago",weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}</span>
                 {game.bowl.phase==="cfp"&&<strong>2× POINTS</strong>}
+                <button type="button" className="bowl-preview" onClick={()=>setPreview(game)}>
+                  {locked ? "GameTracker" : "Matchup Preview"}
+                </button>
               </div>
-              <div className="bowl-pick-market">
-                <div className="bowl-market-head"><span>Matchup</span><span>Spread</span><span>Moneyline</span></div>
+              <div className="bowl-pick-market stacked-matchup">
+                <div className="bowl-market-head" aria-hidden="true">
+                  <span></span><span>SPREAD</span><span>ML</span>
+                </div>
                 {(["away","home"] as const).map(side=>{
                   const team=side==="away"?game.away_team:game.home_team;
+                  const rank=side==="away"?game.away_rank:game.home_rank;
                   return <div className="bowl-market-team" key={side}>
-                    <Team game={game} side={side}/>
+                    <div className="bowl-team">
+                      {rank!=null&&Number(rank)>0&&Number(rank)<=25&&<span className="bowl-rank">{rank}</span>}
+                      <Team game={game} side={side}/>
+                    </div>
                     {(["spread","moneyline"] as const).map(market=>{
                       const choice=all.find(item=>item.market===market&&item.side===side);
                       const chosen=pick?.market===market&&pick?.side===side;
-                      return choice?<button key={market} className={"bowl-market-choice"+(chosen?" chosen":"")}
+                      return choice?<button type="button" key={market} className={"bowl-market-choice"+(chosen?" chosen":"")}
+                        aria-label={team+" "+(market==="spread"?"spread "+choice.text.slice(team.length).trim():"moneyline")+" for "+choice.points.toFixed(2)+" points"}
                         aria-pressed={chosen} disabled={locked||Boolean(busy)}
                         onClick={()=>void save({action:"save",gameId:game.id,market,side},game.id)}>
                         <b>{market==="spread"?choice.text.slice(team.length).trim():"ML"}</b>
@@ -134,19 +145,19 @@ export default function BowlChallengeApp(){
                   </div>;
                 })}
                 {all.some(choice=>choice.market==="total")&&<div className="bowl-total-row">
-                  <div className="bowl-total-label">TOTAL</div>
+                  <div className="bowl-total-label">OVER / UNDER <span>{game.bowl.total}</span></div>
                   {all.filter(choice=>choice.market==="total").map(choice=>{
                     const chosen=pick?.market===choice.market&&pick?.side===choice.side;
-                    return <button key={choice.side} className={"bowl-market-choice"+(chosen?" chosen":"")}
+                    return <button type="button" key={choice.side} className={"bowl-market-choice"+(chosen?" chosen":"")}
+                      aria-label={choice.text+" for "+choice.points.toFixed(2)+" points"}
                       aria-pressed={chosen} disabled={locked||Boolean(busy)}
                       onClick={()=>void save({action:"save",gameId:game.id,market:choice.market,side:choice.side},game.id)}>
-                      <b>{choice.text}</b><small>{choice.points.toFixed(2)} pts</small>
+                      <b>{choice.side==="over"?"Over":"Under"}</b><small>{choice.points.toFixed(2)} pts</small>
                     </button>;
                   })}
                 </div>}
               </div>
               {pick&&<div className="bowl-selection">Your pick: {pickLabel(game,pick)} · {pick.result==="pending"?"Potential "+Number(pick.potential_points).toFixed(2)+" pts":pick.result+" · "+Number(pick.earned_points).toFixed(2)+" pts"}</div>}
-              <button className="bowl-preview" onClick={()=>setPreview(game)}>{locked ? "GameTracker" : "Matchup Preview"}</button>
             </article>;
            })}
          </section>;
