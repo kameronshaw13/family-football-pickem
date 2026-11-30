@@ -109,8 +109,8 @@ export async function gradeBowlPicks() {
   for(const pick of rows || []) {
     const game:any=gamesById.get(pick.game_id);
     const home=game?.final_home_score,away=game?.final_away_score;
-    // Scores are only authoritative after ESPN's final state, never during live play.
-    if(home==null || away==null || !/final|post/i.test(String(game?.event_status||""))) continue;
+    // Final scores are written only after the existing ESPN confirmation.
+    if(home==null || away==null) continue;
     const diff=Number(home)-Number(away), total=Number(home)+Number(away), line=Number(pick.selected_line);
     let outcome:number;
     if(pick.market==="total") outcome=pick.side==="over" ? total-line : line-total;
