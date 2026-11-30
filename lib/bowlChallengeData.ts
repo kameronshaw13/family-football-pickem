@@ -73,7 +73,7 @@ export async function syncBowlGames() {
     if(e) throw new Error(e.message);
   }
   const upcoming = games.filter(g=>new Date(g.commence_time).getTime()>Date.now() && 
-    (!byId.get(g.id)?.away_spread || !byId.get(g.id)?.total));
+    (byId.get(g.id)?.away_spread == null || byId.get(g.id)?.total == null));
   if(upcoming.length) {
     const quotes=await fetchActionNetworkMarkets(upcoming.slice(0,80));
     for(const quote of quotes) {
@@ -83,8 +83,7 @@ export async function syncBowlGames() {
       const awayPoint=quote.spread && !quote.spread.suspended ? quote.spread.awayPoint : null;
       const total=quote.total && !quote.total.suspended ? quote.total.points : null;
       // Only accept two-sided, well-formed markets with consistent away/home orientation.
-      const validSpread=awayPoint!=null && Number.isFinite(awayPoint) && awayPoint!==0 &&
-        quote.spread && Math.abs(quote.spread.homePoint+awayPoint)<0.001;
+      const validSpread=awayPoint!=null && Number.isFinite(awayPoint) && quote.spread && Math.abs(quote.spread.homePoint+awayPoint)<0.001;
       const existingRow=byId.get(game.id);
       const updates:Record<string,unknown>={};
       if(validSpread && existingRow?.away_spread==null) updates.away_spread=awayPoint;
