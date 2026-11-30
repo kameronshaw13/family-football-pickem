@@ -107,3 +107,6 @@
 .bowl-total-row .bowl-market-choice b{font-size:12px}
 .bowl-selection{padding:8px 12px;background:var(--blue-soft);border-bottom:var(--ui-divider-row);font-size:11px}
 @media(max-width:390px){.bowl-market-team,.bowl-total-row{grid-template-columns:minmax(0,1fr) 67px 67px}.bowl-team-cell{padding-left:9px;padding-right:4px}.bowl-team-cell>.bowl-team{font-size:12px;gap:6px}.bowl-game-time{padding-inline:9px;gap:6px}.bowl-preview{font-size:10px}}
+
+/* The second team row meets the totals cell without a double divider. */
+.bowl-market-team:nth-child(2){border-bottom:0}
