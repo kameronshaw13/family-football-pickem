@@ -1320,7 +1320,7 @@ export default function PickemApp({ appSlug = "shaw-family" }: { appSlug?: AppSl
     const nextRegular = nextCard.filter((pick) => pick.pick_type === "regular");
     const nextDogs = nextCard.filter((pick) => pick.pick_type === "underdog");
     const counts = countRegularByLeague(nextCard, games);
-    const requiredIds=featured?.week===data?.week?featured.requiredGames.map(g=>g.id):[];
+    const requiredIds=featured && featured.week===data?.week ? featured.requiredGames.map(g=>g.id) : [];
     if(requiredIds.includes(game.id)&&pickType==="underdog")return notify("Games of the Week must be spread picks.","error");
     if(requiredIds.length && nextRegular.filter(p=>!requiredIds.includes(p.game_id)).length>8)return notify("Choose up to eight free-choice spread picks.","error");
     if (nextRegular.length > rule.regularTotal) return notify(`This week allows ${rule.regularTotal} regular picks.`, "error");
