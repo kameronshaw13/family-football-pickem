@@ -3,6 +3,7 @@ import {useCallback,useEffect,useMemo,useState} from "react";
 import Image from "next/image";
 import {useRouter,useSearchParams} from "next/navigation";
 import HeaderLeaguePicker from "@/components/HeaderLeaguePicker";
+import LeagueSwitcher from "@/components/LeagueSwitcher";
 import PrimaryBottomNav from "@/components/PrimaryBottomNav";
 import {AppChrome} from "@/components/PersistentAppChrome";
 import MatchupPreview from "@/components/MatchupPreview";
@@ -44,7 +45,7 @@ function options(game:BowlGame):Choice[]{
 function pickLabel(game:BowlGame,pick:BowlPick){
  if(pick.market==="total")return (pick.side==="over"?"Over ":"Under ")+pick.selected_line;
  const team=pick.side==="away"?game.away_team:game.home_team;
- return team+(pick.market==="moneyline"?" ML":" "+formatLine(pick.selected_line));
+ return team+(pick.market==="moneyline"?" ML (spread "+formatLine(pick.spread_at_pick)+")":" "+formatLine(pick.selected_line));
 }
 function Team({game,side}:{game:BowlGame;side:"away"|"home"}){
  const name=side==="away"?game.away_team:game.home_team,logo=side==="away"?game.away_logo_url:game.home_logo_url;
@@ -147,7 +148,7 @@ export default function BowlChallengeApp(){
          </div>}</div>)}
        <p className="bowl-footnote">Ties are decided by the closest predicted national championship combined score.</p>
      </section>}
-     {board&&tab==="settings"&&<section className="bowl-section"><h2>Rules & Settings</h2>
+     {board&&tab==="settings"&&<section className="bowl-section"><h2>My Leagues</h2><LeagueSwitcher activeSlug="bowl-challenge" selectedSlug="bowl-challenge" onSelect={onLeagueSelect}/><h2>Rules & Settings</h2>
        {ruleSections("bowl-challenge").map(section=><div className="bowl-rule" key={section.title}><h3>{section.title}</h3>
          {section.items.map(item=><p key={item}>{item}</p>)}</div>)}
        <div className="bowl-rule"><h3>National Championship Tiebreaker</h3><label htmlFor="bowl-tiebreak">Predicted combined final score</label>
