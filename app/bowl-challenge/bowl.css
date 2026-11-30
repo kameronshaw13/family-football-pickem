@@ -1,48 +1,11 @@
 .bowl-app{min-height:100dvh;background:var(--canvas)}
 .bowl-main{max-width:780px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 78px) 0 calc(env(safe-area-inset-bottom) + 90px)}
-.bowl-heading{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:var(--surface-soft);border-bottom:2px solid #aeb4b7;gap:12px}
+.bowl-heading{display:flex;align-items:center;justify-content:center;position:relative;padding:12px 16px;background:var(--surface-soft);border-bottom:1px solid #aeb4b7;gap:12px}
 .bowl-heading h1{margin:0;font-size:20px;font-weight:700}
-.bowl-heading span{font-size:14px;font-weight:700;white-space:nowrap}
-.bowl-error{padding:12px 16px;color:#852a22;background:#fff3ef;border-bottom:1px solid #d8b5b0}
-.bowl-filters{display:flex;gap:0;overflow-x:auto;background:var(--surface-soft);border-bottom:2px solid #aeb4b7;scrollbar-width:none}
-.bowl-filters button{flex:0 0 auto;border:0;background:transparent;padding:13px 15px;font:inherit;font-size:12px;font-weight:700;color:#525c63;border-bottom:3px solid transparent}
-.bowl-filters button.selected{color:#1d252c;border-bottom-color:#4d91b8}
+.bowl-heading span{position:absolute;right:12px;font-size:12px;font-weight:700;white-space:nowrap}
 .bowl-section{margin-top:12px;background:#fff;border-block:1px solid #b8bfc2}
-.bowl-section h2{background:var(--surface-soft);font-size:15px;margin:0;padding:13px 15px;border-bottom:1px solid #c7cacc}
+.bowl-section h2{background:var(--surface-soft);font-size:15px;margin:0;text-align:center;padding:10px 12px;border-bottom:1px solid #c7cacc}
 .bowl-empty{padding:17px 16px;color:#58636b;font-size:14px}
-.bowl-game{background:#fff;border-bottom:8px solid var(--canvas)}
-.bowl-game:last-child{border-bottom:0}
-.bowl-game-time{display:flex;align-items:center;justify-content:space-between;padding:9px 14px;background:var(--surface-soft);border-bottom:1px solid #d8d8d2;font-size:12px;font-weight:600}
-.bowl-game-time strong{color:#8c5819;font-size:11px}
-.bowl-matchup{display:grid;grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr);gap:5px;align-items:center;padding:11px 9px;border-bottom:1px solid #dedede}
-.bowl-matchup>span{font-size:12px;color:#667178;text-align:center}
-.bowl-team{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;min-width:0}
-.bowl-team img{object-fit:contain;flex-shrink:0}
-.bowl-team span{min-width:0;overflow-wrap:break-word}
-.bowl-pick-market{background:#fff;border-bottom:1px solid #d5d8da}
-.bowl-market-head,.bowl-market-team{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr) minmax(0,1fr);align-items:stretch}
-.bowl-market-head{background:var(--surface-soft);border-bottom:1px solid #c7cacc;color:#59636a;font-size:10px;font-weight:700;letter-spacing:.035em;text-align:center}
-.bowl-market-head span{padding:8px 4px}
-.bowl-market-head span:first-child{text-align:left;padding-left:14px}
-.bowl-market-team{min-height:60px;border-bottom:1px solid #e0e2e3}
-.bowl-market-team:last-of-type{border-bottom:0}
-.bowl-market-team>.bowl-team{padding:9px 8px 9px 12px;font-size:12px}
-.bowl-market-team>.bowl-team img{width:29px;height:29px}
-.bowl-market-choice{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;min-width:0;min-height:59px;border:0;border-left:1px solid #e0e2e3;background:#fff;color:#20282d;font:inherit;cursor:pointer}
-.bowl-market-choice b{font-size:13px;font-weight:700}
-.bowl-market-choice small{font-size:10px;color:#68747b}
-.bowl-market-choice.chosen{background:#deedf7;box-shadow:inset 0 0 0 2px #4d91b8;color:#172b3a}
-.bowl-market-choice.chosen small{color:#2e5268}
-.bowl-market-choice:disabled{cursor:default}
-.bowl-market-choice:disabled:not(.chosen){color:#8c979c;background:#f7f8f7}
-.bowl-market-unavailable{display:grid;place-items:center;color:#a0a7ab;border-left:1px solid #e0e2e3}
-.bowl-total-row{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr) minmax(0,1fr);align-items:stretch;background:var(--surface-soft);border-top:1px solid #c7cacc}
-.bowl-total-label{display:flex;align-items:center;padding:10px 12px;font-size:11px;letter-spacing:.035em;font-weight:700;color:#53616a}
-.bowl-total-row .bowl-market-choice{min-height:53px;background:var(--panel)}
-.bowl-total-row .bowl-market-choice.chosen{background:#deedf7}
-.bowl-market-choice:focus-visible,.bowl-preview:focus-visible,.bowl-filters button:focus-visible{outline:2px solid #257bad;outline-offset:-2px}
-.bowl-selection{padding:10px 13px;background:#e9f2f7;font-size:12px;font-weight:700;border-bottom:1px solid #d0dce3}
-.bowl-preview{display:block;width:100%;border:0;background:var(--surface-soft);padding:11px;color:#27343e;text-align:center;font:inherit;font-size:12px;font-weight:700}
 .bowl-summary,.bowl-history{background:#fff;padding:15px;border-bottom:1px solid #d9dcde}
 .bowl-summary{display:flex;justify-content:space-between;background:var(--surface-soft)}
 .bowl-history{display:flex;flex-direction:column;gap:7px;font-size:13px}
@@ -60,53 +23,3 @@
 .bowl-tiebreak input{max-width:100px;padding:10px;border:1px solid #9da8ae;border-radius:4px}
 .bowl-tiebreak button{padding:9px 15px;border:0;border-radius:4px;background:#28333d;color:white;font:inherit}
 @media(min-width:780px){.bowl-main{border-inline:1px solid #d1d4d6}}
-
-/* Match the flat, compact Just Cover pick board. */
-.bowl-heading{justify-content:center;position:relative;padding:12px 16px;border-bottom-width:1px}
-.bowl-heading span{position:absolute;right:12px;font-size:12px}
-.bowl-market-head{letter-spacing:0;font-size:11px}
-.bowl-market-team{min-height:49px}
-.bowl-market-choice{min-height:48px}
-.bowl-market-team>.bowl-team{font-size:13px;padding:7px 10px}
-.bowl-market-choice.chosen{box-shadow:inset 0 -3px 0 #4d91b8;background:#deedf7}
-.bowl-market-choice:disabled:not(.chosen){background:#fff}
-.bowl-game-time{padding:8px 12px}
-.bowl-section h2{text-align:center;padding:10px 12px}
-
-/* Standard Pick Board game layout, with two compact market squares to the right. */
-.bowl-game{background:var(--panel);border-bottom:var(--ui-divider-section)}
-.bowl-game:last-child{border-bottom:0}
-.bowl-game-time{display:flex;align-items:center;gap:9px;min-height:36px;padding:4px 12px;background:var(--surface-soft);border-bottom:var(--ui-divider-row);font-size:11px;color:var(--header-muted)}
-.bowl-game-time>span{white-space:nowrap}
-.bowl-game-time strong{margin-left:auto;font-size:10px;white-space:nowrap}
-.bowl-preview{width:auto;min-height:29px;display:flex;align-items:center;justify-content:center;margin-left:auto;padding:5px 6px;border:0;background:transparent;color:var(--ink);font-size:11px;white-space:nowrap;cursor:pointer}
-.bowl-game-time strong+.bowl-preview{margin-left:0}
-.bowl-pick-market{background:var(--matchup-team-surface);border-bottom:0}
-.bowl-market-team{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 76px 76px;min-height:63px;align-items:stretch;border-bottom:1px solid var(--matchup-divider);background:var(--matchup-team-surface)}
-.bowl-market-team:nth-child(1){border-bottom-color:transparent}
-.bowl-market-team:nth-child(1)::before{position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(to right,var(--line) 0,var(--line) 23px,transparent 23px,transparent 39px,var(--line) 39px,var(--line) 100%);content:"";pointer-events:none}
-.bowl-market-team:nth-child(1)::after{content:"at";position:absolute;bottom:-7px;left:31px;width:16px;z-index:1;transform:translateX(-50%);font-size:12px;line-height:16px;font-weight:700;text-align:center;color:var(--muted);pointer-events:none}
-.bowl-market-team:last-of-type{border-bottom:0}
-.bowl-team-cell{display:flex;align-items:center;gap:6px;min-width:0;padding:9px 7px 9px 12px}
-.bowl-team-cell>.bowl-team{padding:0;font-size:13px;line-height:1.25;font-weight:700;gap:9px;min-width:0}
-.bowl-team-cell>.bowl-team img{width:30px;height:30px;flex:0 0 30px;object-fit:contain}
-.bowl-team-cell>.bowl-team span{min-width:0;overflow-wrap:break-word}
-.bowl-rank{flex:none;color:var(--muted);font-size:10px}
-.bowl-market-choice{min-width:0;min-height:63px;gap:3px;border:0;border-left:1px solid var(--matchup-divider);background:var(--matchup-team-surface);padding:4px 2px}
-.bowl-choice-label{font-size:9px;font-weight:700;line-height:1;color:var(--muted);text-transform:uppercase;letter-spacing:.015em}
-.bowl-market-choice b{font-size:13px;color:var(--ink);line-height:1.2}
-.bowl-market-choice small{font-size:10px;line-height:1.1;color:var(--muted)}
-.bowl-market-choice.chosen,.bowl-total-row .bowl-market-choice.chosen{background:var(--blue-soft);box-shadow:inset 0 -3px 0 var(--blue);color:var(--ink)}
-.bowl-market-choice.chosen small{color:var(--header-muted)}
-.bowl-market-choice:disabled:not(.chosen){background:var(--matchup-team-surface);color:var(--muted)}
-.bowl-market-unavailable{border-left:1px solid var(--matchup-divider)}
-.bowl-total-row{display:grid;grid-template-columns:minmax(0,1fr) 76px 76px;min-height:53px;align-items:stretch;border-top:var(--ui-divider-row);background:var(--surface-soft)}
-.bowl-total-label{display:flex;flex-wrap:wrap;align-content:center;gap:3px 7px;padding:8px 12px;letter-spacing:0;color:var(--ink);font-size:11px}
-.bowl-total-label span{color:var(--muted)}
-.bowl-total-row .bowl-market-choice{min-height:53px;background:var(--surface-soft)}
-.bowl-total-row .bowl-market-choice b{font-size:12px}
-.bowl-selection{padding:8px 12px;background:var(--blue-soft);border-bottom:var(--ui-divider-row);font-size:11px}
-@media(max-width:390px){.bowl-market-team,.bowl-total-row{grid-template-columns:minmax(0,1fr) 67px 67px}.bowl-team-cell{padding-left:9px;padding-right:4px}.bowl-team-cell>.bowl-team{font-size:12px;gap:6px}.bowl-game-time{padding-inline:9px;gap:6px}.bowl-preview{font-size:10px}}
-
-/* The second team row meets the totals cell without a double divider. */
-.bowl-market-team:nth-child(2){border-bottom:0}

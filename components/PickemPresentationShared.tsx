@@ -150,15 +150,17 @@ export const CENTRAL_TIME_FORMATTER = new Intl.DateTimeFormat("en-US", { hour: "
 export const CENTRAL_DAY_LABEL_FORMATTER = new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", timeZone: "America/Chicago" });
 export const CENTRAL_WEEKDAY_LONG_FORMATTER = new Intl.DateTimeFormat("en-US", { weekday: "long", timeZone: "America/Chicago" });
 
-export function displayTeamName(game: Game, team: string) {
+type GameFields<K extends keyof Game> = Omit<Game, Exclude<keyof Game, K>>;
+
+export function displayTeamName(game: GameFields<"league">, team: string) {
   return teamDisplayName(game.league, team);
 }
 
-export function abbreviatedTeamName(game: Game, team: string) {
+export function abbreviatedTeamName(game: GameFields<"league">, team: string) {
   return teamAbbreviatedName(game.league, team);
 }
 
-export function matchupSeparator(game: Game) {
+export function matchupSeparator(game: GameFields<"neutral_site">) {
   return game.neutral_site ? " vs " : " at ";
 }
 
@@ -314,22 +316,29 @@ export function SideBetResponseLine({ summary, teamFull, teamCompact, spread, da
   </p>;
 }
 
-export function ResponsiveTeamName({ game, team, className = "" }: { game: Game; team: string; className?: string }) {
+export function ResponsiveTeamName({ game, team, className = "" }: { game: GameFields<"league">; team: string; className?: string }) {
   return <ResponsiveText full={displayTeamName(game, team)} compact={abbreviatedTeamName(game, team)} className={className} />;
 }
 
-export function teamRank(game: Game, team: string) {
+export function teamRank(game: GameFields<"league" | "home_team" | "home_rank" | "away_rank">, team: string) {
   if (game.league !== "CFB" && game.league !== "CBB") return null;
   const rank = Number(team === game.home_team ? game.home_rank : game.away_rank);
   return Number.isInteger(rank) && rank >= 1 && rank <= 25 ? rank : null;
 }
 
-export function BoardTeamName({ game, team }: { game: Game; team: string }) {
+export function BoardTeamName({ game, team }: { game: GameFields<"league" | "home_team" | "home_rank" | "away_rank">; team: string }) {
   const rank = teamRank(game, team);
   return <span className="board-ranked-team-name">
     {rank != null && <span className="board-team-rank" aria-label={`Ranked ${rank}`}>#{rank}</span>}
     <ResponsiveTeamName game={game} team={team} className="team-name" />
   </span>;
+}
+
+export function BoardTeamIdentity({ game, team }: {
+  game: GameFields<"league" | "home_team" | "home_rank" | "away_rank" | "home_logo_url" | "away_logo_url">;
+  team: string;
+}) {
+  return <><TeamLogo url={logoForTeam(game, team)} name={team} /><BoardTeamName game={game} team={team} /></>;
 }
 
 export function weekdayAbbreviation(iso: string) {
@@ -696,7 +705,7 @@ export function gameConferences(game: Game) {
 
 export { sideBetSyncSignature, sideBetLedgerSignature } from "@/lib/sideBetRefreshState";
 
-export function logoForTeam(game: Game, team: string) {
+export function logoForTeam(game: GameFields<"home_team" | "home_logo_url" | "away_logo_url">, team: string) {
   return team === game.home_team ? game.home_logo_url : game.away_logo_url;
 }
 export function sideBetAmountForUser(bet: SideBet, userId: string) {

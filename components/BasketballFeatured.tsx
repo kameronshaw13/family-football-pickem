@@ -1,30 +1,30 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import Image from "next/image";
-import { ArrowLeft, Check, ChevronRight, Vote, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Check, ChevronRight, Vote } from "lucide-react";
 import { getClientSessionToken } from "@/lib/clientSession";
 import { cbbGameMatchesConference, conferenceAbbreviation, type CbbConferenceMap } from "@/lib/cbbConferences";
+import BoardDaySelector from "@/components/BoardDaySelector";
+import GameDetailClose from "@/components/GameDetailClose";
+import MatchupCardFrame from "@/components/MatchupCardFrame";
+import NumericText from "@/components/NumericText";
+import { BoardTeamIdentity, matchupSeparator, timeText } from "@/components/PickemPresentationShared";
+import { gameDayKey } from "@/lib/gameBoardStatus";
 import MenuSelect from "@/components/MenuSelect";
 import type { Game, Pick as SavedPick } from "@/lib/types";
 import { normalizeSpreadForSelectedTeam, spreadText } from "@/lib/spreads";
-import styles from "./BasketballFeatured.module.css";
 
-type Candidate = Pick<Game, "id" | "away_team" | "home_team" | "commence_time" | "league" | "away_logo_url" | "home_logo_url" | "away_rank" | "home_rank">;
+type Candidate = Pick<Game, "id" | "away_team" | "home_team" | "commence_time" | "league" | "away_logo_url" | "home_logo_url" | "away_rank" | "home_rank" | "neutral_site">;
 type Ballot = { week: number; closes: string; games: Candidate[]; votes: string[] };
 export type FeaturedData = { week: number; ballots: Ballot[]; requiredGames: Game[] };
 
-const centralDay = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit" });
 const dayLabel = new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", weekday: "short", month: "short", day: "numeric" });
-const gameTime = new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", hour: "numeric", minute: "2-digit" });
 const closeTime = new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
-function gameDay(value: string) {
- const parts = centralDay.formatToParts(new Date(value));
- return [parts.find(p => p.type === "year")?.value, parts.find(p => p.type === "month")?.value, parts.find(p => p.type === "day")?.value].join("-");
+function tipoff(iso: string) {
+ return `${dayLabel.format(new Date(iso)).replace(",", "")} · ${timeText(iso)} CT`;
 }
-function dayText(value: string) { return dayLabel.format(new Date(value)).replace(",", ""); }
-function Logo({url,name}:{url:string|null|undefined;name:string}){
- return url ? <Image src={url} width={31} height={31} alt="" className={styles.logo} unoptimized/> : <span className={styles.logoFallback} aria-hidden="true">{name.slice(0,1)}</span>;
+function matchupName(game: Candidate) {
+ return game.away_team + matchupSeparator(game) + game.home_team;
 }
 
 export async function loadFeatured(): Promise<FeaturedData> {
@@ -53,7 +53,9 @@ export default function BasketballFeatured({ data, week, picks, games, onPick, o
  const [busy, setBusy] = useState(false);
  const [error, setError] = useState("");
  const [success, setSuccess] = useState("");
+ const dialog = useRef<HTMLDialogElement>(null);
  const ballot = data?.ballots.find(b => b.week === active);
+ const openWeek = ballot?.week;
  const selected = ballot ? (drafts[ballot.week] ?? ballot.votes) : [];
  const conferenceSections = useMemo(() => [
   { options: [{ value: "ALL", label: "ALL CONF." }] },
@@ -65,27 +67,40 @@ export default function BasketballFeatured({ data, week, picks, games, onPick, o
    options: (conferences?.conferences || []).filter(c => c.category === tier).map(c => ({ value: c.value, label: conferenceAbbreviation(c.label) }))
   }))
  ], [conferences]);
- const dayOptions = useMemo(() => [...new Map((ballot?.games || []).map(g => [gameDay(g.commence_time), g.commence_time])).entries()].sort((a,b) => a[0].localeCompare(b[0])), [ballot]);
+ const days = useMemo(() => [...new Set(ballot?.games.map(g => gameDayKey(g.commence_time)))].sort(), [ballot]);
  const visible = useMemo(() => (ballot?.games || []).filter(g => {
   if (leagueFilter !== "ALL" && g.league !== leagueFilter) return false;
   if (conferenceFilter !== "ALL" && g.league === "CBB" && !cbbGameMatchesConference(g as Game, conferenceFilter, conferences?.teams || {})) return false;
   if (conferenceFilter !== "ALL" && g.league !== "CBB") return false;
   if (rankFilter === "TOP25" && ![g.away_rank,g.home_rank].some(r => r != null && Number(r) >= 1 && Number(r) <= 25)) return false;
-  if (dayFilter !== "ALL" && gameDay(g.commence_time) !== dayFilter) return false;
+  if (dayFilter !== "ALL" && gameDayKey(g.commence_time) !== dayFilter) return false;
   if (search.trim() && !(g.away_team + " " + g.home_team).toLowerCase().includes(search.trim().toLowerCase())) return false;
   return true;
  }).sort((a,b) => a.commence_time.localeCompare(b.commence_time) || a.id.localeCompare(b.id)), [ballot,leagueFilter,conferenceFilter,rankFilter,dayFilter,search,conferences]);
  useEffect(() => {
-  if (active == null) return;
-  const listener = (event: KeyboardEvent) => { if (event.key === "Escape") setActive(null); };
-  window.addEventListener("keydown", listener);
+  const sheet = dialog.current;
+  if (!sheet || openWeek == null) return;
+  sheet.showModal();
   const original = document.body.style.overflow;
   document.body.style.overflow = "hidden";
-  return () => { window.removeEventListener("keydown", listener); document.body.style.overflow = original; };
- }, [active]);
+  return () => {
+   sheet.close();
+   document.body.style.overflow = original;
+  };
+ }, [openWeek]);
  useEffect(() => {
-  if (ballot && !dayOptions.some(([key]) => key === dayFilter) && dayFilter !== "ALL") setDayFilter("ALL");
- }, [ballot, dayOptions, dayFilter]);
+  if (ballot && dayFilter !== "ALL" && !days.includes(dayFilter)) setDayFilter("ALL");
+ }, [ballot, days, dayFilter]);
+ useEffect(() => {
+  if (!ballot) return;
+  setDrafts(current => {
+   const draft = current[ballot.week];
+   if (!draft || draft.length !== ballot.votes.length || !draft.every(id => ballot.votes.includes(id))) return current;
+   const next = { ...current };
+   delete next[ballot.week];
+   return next;
+  });
+ }, [ballot]);
  function openBallot(next: number){
   setActive(next); setLeagueFilter("ALL"); setConferenceFilter("ALL"); setRankFilter("ALL"); setDayFilter("ALL"); setSearch(""); setError(""); setSuccess("");
  }
@@ -109,81 +124,99 @@ export default function BasketballFeatured({ data, week, picks, games, onPick, o
    const payload = await response.json();
    if (!response.ok) throw Error(payload.error || "Couldn't save your votes.");
    setSuccess("Your two votes have been saved.");
-   setDrafts(prev => { const next = {...prev}; delete next[ballot.week]; return next; });
    onRefresh();
   } catch(e) { setError(e instanceof Error ? e.message : "Couldn't save your votes."); }
   finally { setBusy(false); }
  }
  if (!data) return null;
- return <div className={styles.root}>
+ return <>
   {data.ballots.map(entry => {
    const count = (drafts[entry.week] ?? entry.votes).length;
-   return <button type="button" key={entry.week} className={styles.entry} onClick={() => openBallot(entry.week)}>
-    <span className={styles.entryIcon}><Vote size={20} strokeWidth={1.9}/></span>
-    <span className={styles.entryCopy}><strong>Vote for Week {entry.week} Games of the Week</strong><small>Choose 2 matchups · Closes {closeTime.format(new Date(entry.closes))} CT</small></span>
-    <span className={styles.entryCount}>{count}/2</span><ChevronRight size={18}/>
+   return <button type="button" key={entry.week} className="settings-card settings-row-heading featured-vote-entry" onClick={() => openBallot(entry.week)}>
+    <span className="settings-leading-icon"><Vote size={17} aria-hidden="true" /></span>
+    <span className="settings-row-copy"><strong>Vote for Week {entry.week} Games of the Week</strong><span>Closes {closeTime.format(new Date(entry.closes))} CT</span></span>
+    <span className="featured-vote-count"><NumericText text={`${count}/2`} /><ChevronRight size={17} aria-hidden="true" /></span>
    </button>;
   })}
-  {data.week === week && data.requiredGames.length > 0 && <section className={styles.required}>
-   <h3>Games of the Week <span>Required picks · Choose a side</span></h3>
-   {data.requiredGames.map(stored => {
-    const game = games.find(g => g.id === stored.id) || stored;
-    const pick = picks.find(p => p.game_id === game.id);
-    const locked = Date.now() >= new Date(game.commence_time).getTime() || pick?.status === "locked";
-    return <div key={game.id} className={styles.requiredGame}>
-     <div className={styles.requiredTime}>{dayText(game.commence_time)} · {gameTime.format(new Date(game.commence_time))} CT</div>
-     {([game.away_team,game.home_team] as const).map((team,i) => <button type="button" key={team} disabled={locked || game.current_spread == null}
-      className={styles.requiredTeam + (pick?.selected_team === team ? " " + styles.requiredPicked : "")}
-      onClick={() => onPick(game,team)}>
-      <Logo url={i===0?game.away_logo_url:game.home_logo_url} name={team}/>
-      <strong>{team}</strong>
-      <span>{spreadText(normalizeSpreadForSelectedTeam(team,game.current_spread_team,game.current_spread))}</span>
-      {pick?.selected_team===team && <Check size={17}/>}
-     </button>)}
-    </div>;
-   })}
-  </section>}
-  {ballot && <div className={styles.overlay} role="dialog" aria-modal="true" aria-label={`Week ${ballot.week} Games of the Week voting`}>
-   <div className={styles.screen}>
-    <header className={styles.top}>
-     <button type="button" className={styles.back} aria-label="Back to My Card" onClick={() => setActive(null)}><ArrowLeft size={22}/></button>
-     <div className={styles.topTitle}><strong>Games of the Week</strong><span>Week {ballot.week} Voting</span></div>
-     <button type="button" className={styles.close} aria-label="Close voting" onClick={() => setActive(null)}><X size={20}/></button>
-    </header>
-    <div className={styles.intro}><strong>Choose your two matchups</strong><span>Voting closes {closeTime.format(new Date(ballot.closes))} CT</span></div>
-    <div className={styles.filters}>
-     <MenuSelect value={leagueFilter} onChange={value=>{setLeagueFilter(value);if(value==="NBA")setConferenceFilter("ALL");}} ariaLabel="Filter basketball league" sections={[{options:[{value:"ALL",label:"ALL GAMES"},{value:"CBB",label:"CBB"},{value:"NBA",label:"NBA"}]}]} className="compact-select context-select"/>
-     <MenuSelect value={conferenceFilter} onChange={setConferenceFilter} ariaLabel="Filter college basketball conference" disabled={leagueFilter==="NBA"} sections={conferenceSections} className="compact-select context-select"/>
-     <MenuSelect value={rankFilter} onChange={setRankFilter} ariaLabel="Filter ranked basketball games" sections={[{options:[{value:"ALL",label:"ALL RANKS"},{value:"TOP25",label:"TOP 25"}]}]} className="compact-select context-select"/>
-    </div>
-    <div className={styles.dayScroll}><button type="button" className={dayFilter==="ALL"?styles.activeDay:undefined} onClick={()=>setDayFilter("ALL")}>All Days</button>{dayOptions.map(([day,time])=><button key={day} type="button" className={dayFilter===day?styles.activeDay:undefined} onClick={()=>setDayFilter(day)}>{dayText(time)}</button>)}</div>
-    <div className={styles.searchWrap}><input type="search" placeholder="Search teams" aria-label="Search matchup teams" value={search} onChange={e=>setSearch(e.target.value)}/></div>
-    <div className={styles.matchups}>
-     <div className={styles.resultCount}>{visible.length} MATCHUPS · {selected.length} OF 2 SELECTED</div>
-     {visible.length === 0 && <p className={styles.empty}>No eligible games match these filters.</p>}
-     {visible.map(game=>{
-      const checked = selected.includes(game.id);
-      const unavailable = selected.length >= 2 && !checked;
-      return <button type="button" key={game.id} disabled={unavailable || busy} className={styles.matchup + (checked?" "+styles.chosen:"")}
-       aria-pressed={checked} onClick={()=>toggle(game.id)}>
-       <div className={styles.matchupTime}>{dayText(game.commence_time)} · {gameTime.format(new Date(game.commence_time))} CT <span>{game.league}</span></div>
-       <div className={styles.matchupBody}>
-        <div className={styles.teams}>
-         <div className={styles.team}><Logo url={game.away_logo_url} name={game.away_team}/><span>{game.away_rank && Number(game.away_rank)<=25?<em>{game.away_rank} </em>:null}{game.away_team}</span></div>
-         <div className={styles.at}>at</div>
-         <div className={styles.team}><Logo url={game.home_logo_url} name={game.home_team}/><span>{game.home_rank && Number(game.home_rank)<=25?<em>{game.home_rank} </em>:null}{game.home_team}</span></div>
-        </div>
-        <span className={styles.voteMark}>{checked?<Check size={19}/>:null}</span>
-       </div>
-      </button>;
-     })}
-    </div>
-    <footer className={styles.footer}>
-     {error && <p className={styles.error} role="alert">{error}</p>}
-     {success && <p className={styles.success} role="status">{success}</p>}
-     <div className={styles.footerRow}><span><b>{selected.length}/2</b> matchups selected</span><button type="button" onClick={()=>void submit()} disabled={selected.length!==2 || busy}>{busy?"Saving…":"Save Votes"}</button></div>
-    </footer>
+  {data.week === week && data.requiredGames.length > 0 && <section className="pick-section picks-panel" aria-label="Required Games of the Week picks">
+   <h3>Games of the Week · Required Picks</h3>
+   <div className="game-list">
+    {data.requiredGames.map(stored => {
+     const game = games.find(g => g.id === stored.id) || stored;
+     const pick = picks.find(p => p.game_id === game.id);
+     const locked = Date.now() >= new Date(game.commence_time).getTime() || pick?.status === "locked";
+     return <MatchupCardFrame key={game.id}>
+      <div className="game-head compact-game-head"><span className="game-time"><NumericText text={tipoff(game.commence_time)} /></span></div>
+      <div className="stacked-matchup" data-neutral-site={game.neutral_site || undefined} role="group" aria-label={matchupName(game)}>
+       {(["away", "home"] as const).map(side => {
+        const team = game[`${side}_team`];
+        const chosen = pick?.selected_team === team;
+        const disabled = locked || game.current_spread == null;
+        return <button type="button" key={side} disabled={disabled} aria-pressed={chosen}
+         className={`team-row ${side}-row${chosen ? " picked-side" : ""}${disabled ? "" : " selectable"}`}
+         onClick={() => onPick(game, team)}>
+         <BoardTeamIdentity game={game} team={team} />
+         <span className="team-spread"><NumericText text={spreadText(normalizeSpreadForSelectedTeam(team, game.current_spread_team, game.current_spread))} /></span>
+        </button>;
+       })}
+      </div>
+     </MatchupCardFrame>;
+    })}
    </div>
-  </div>}
- </div>;
+  </section>}
+  {ballot && <dialog ref={dialog} className="player-profile-sheet featured-vote-dialog" aria-labelledby="featured-vote-title"
+   onCancel={event => { event.preventDefault(); setActive(null); }}>
+   <header className="player-profile-head">
+    <GameDetailClose onClose={() => setActive(null)} label="Close voting" />
+    <div className="player-profile-head-copy"><h2 id="featured-vote-title">Week {ballot.week} Games of the Week</h2></div>
+   </header>
+   <div className="player-profile-content">
+    <section className="panel picks-panel board-view featured-vote-board">
+     <div className="notice-card week-opening-notice">Voting closes <NumericText text={closeTime.format(new Date(ballot.closes))} /> CT.</div>
+     <div className="picks-top-controls board-sticky-controls">
+      <div className="view-select-row board-filter-row">
+       <MenuSelect value={leagueFilter} onChange={value => { setLeagueFilter(value); if (value === "NBA") setConferenceFilter("ALL"); }} ariaLabel="Filter basketball league" sections={[{ options: [{ value: "ALL", label: "All Sports" }, { value: "CBB", label: "CBB" }, { value: "NBA", label: "NBA" }] }]} className="compact-select status-select" />
+       <MenuSelect value={conferenceFilter} onChange={setConferenceFilter} ariaLabel="Filter college basketball conference" disabled={leagueFilter === "NBA"} sections={conferenceSections} className="compact-select league-select" />
+       <MenuSelect value={rankFilter} onChange={setRankFilter} ariaLabel="Filter ranked basketball games" sections={[{ options: [{ value: "ALL", label: "All Ranks" }, { value: "TOP25", label: "Top 25" }] }]} className="compact-select context-select" />
+      </div>
+      <BoardDaySelector days={days} value={dayFilter} today={gameDayKey(new Date().toISOString())} onChange={setDayFilter} includeAll />
+      <div className="featured-vote-search">
+       <input className="input" type="search" placeholder="Search teams" aria-label="Search matchup teams" value={search} onChange={e => setSearch(e.target.value)} />
+      </div>
+     </div>
+     <div className="pick-board-content-surface">
+      {visible.length === 0 && <div className="empty-state board-empty-state">No eligible games match these filters.</div>}
+      {visible.length > 0 && <div className="game-list">
+       {visible.map(game => {
+        const checked = selected.includes(game.id);
+        return <MatchupCardFrame className="featured-vote-game" key={game.id}>
+         <div className="game-head compact-game-head">
+          <span className="game-time"><NumericText text={tipoff(game.commence_time)} /> · {game.league}</span>
+          <button type="button" disabled={busy || (selected.length >= 2 && !checked)}
+           className="matchup-preview-trigger featured-vote-trigger" aria-label={`Vote for ${matchupName(game)}`}
+           aria-pressed={checked} onClick={() => toggle(game.id)}>
+           <span>{checked && <Check size={15} aria-hidden="true" />}{checked ? "Selected" : "Vote"}</span>
+          </button>
+         </div>
+         <div className="stacked-matchup" data-neutral-site={game.neutral_site || undefined}>
+          {(["away", "home"] as const).map(side => <div key={side} className={`team-row ${side}-row${checked ? " picked-side" : ""}`}>
+           <BoardTeamIdentity game={game} team={game[`${side}_team`]} />
+          </div>)}
+         </div>
+        </MatchupCardFrame>;
+       })}
+      </div>}
+     </div>
+    </section>
+   </div>
+   <footer className="featured-vote-footer">
+    {error && <div className="error-card" role="alert">{error}</div>}
+    {success && <div className="notice-card" role="status">{success}</div>}
+    <div className="featured-vote-actions">
+     <span role="status"><NumericText text={`${selected.length}/2`} /> selected</span>
+     <button className="btn accent" type="button" onClick={() => void submit()} disabled={selected.length !== 2 || busy}>{busy ? "Saving…" : "Save Votes"}</button>
+    </div>
+   </footer>
+  </dialog>}
+ </>;
 }

@@ -91,22 +91,22 @@ html:not([data-theme="dark"]) .primary-nav button.active .nav-icon-settings svg 
    selector is gray. The page above the tabs, tab-to-filter gap, selectors,
    and entire Side Bets view all share the same uninterrupted cream surface.
    Negative margins make the gray board reach both edges of the phone. */
-html:not([data-theme="dark"]) .app-shell:has(.picks-panel) {
+html:not([data-theme="dark"]) .app-shell:has(> .container > .picks-panel) {
   background: var(--canvas) !important;
 }
-html:not([data-theme="dark"]) .app-shell:has(.picks-panel) > .container {
+html:not([data-theme="dark"]) .app-shell:has(> .container > .picks-panel) > .container {
   background: var(--canvas) !important;
 }
 /* Pick Board needs gray BEHIND the actual game content all the way through
    main's bottom safe-area padding; its pre-tab padding stays cream. */
-html:not([data-theme="dark"]) .app-shell:has(.picks-panel.board-view) {
+html:not([data-theme="dark"]) .app-shell:has(> .container > .picks-panel.board-view) {
   background: var(--app-board-background) !important;
 }
-html:not([data-theme="dark"]) .app-shell:has(.picks-panel.board-view) > .container {
+html:not([data-theme="dark"]) .app-shell:has(> .container > .picks-panel.board-view) > .container {
   position: relative;
   background: var(--app-board-background) !important;
 }
-html:not([data-theme="dark"]) .app-shell:has(.picks-panel.board-view) > .container::before {
+html:not([data-theme="dark"]) .app-shell:has(> .container > .picks-panel.board-view) > .container::before {
   position: absolute;
   top: calc(env(safe-area-inset-top) + var(--header-height));
   right: 0;

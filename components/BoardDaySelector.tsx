@@ -4,8 +4,8 @@ import { useEffect, useRef } from "react";
 
 const DATE = new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "America/Chicago" });
 
-export default function BoardDaySelector({ days, value, today, onChange }: {
-  days: string[]; value: string; today: string; onChange: (day: string) => void;
+export default function BoardDaySelector({ days, value, today, onChange, includeAll = false }: {
+  days: string[]; value: string; today: string; onChange: (day: string) => void; includeAll?: boolean;
 }) {
   const scroller = useRef<HTMLDivElement>(null);
   const dayListSignature = days.join("|");
@@ -21,6 +21,8 @@ export default function BoardDaySelector({ days, value, today, onChange }: {
   }, [value, dayListSignature]);
   if (!days.length) return null;
   return <div className="board-day-selector" role="tablist" ref={scroller} aria-label="Select game day">
+    {includeAll && <button type="button" role="tab" aria-selected={value === "ALL"}
+      className={value === "ALL" ? "active" : ""} onClick={() => onChange("ALL")}><span>All Days</span></button>}
     {days.map(day => {
       const [year, month, date] = day.split("-").map(Number);
       const dateValue = new Date(Date.UTC(year, month - 1, date, 18));

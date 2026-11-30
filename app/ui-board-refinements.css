@@ -905,3 +905,132 @@ html[data-theme="dark"] .picks-panel .board-filter-row .custom-select-option.sel
 .picks-panel .board-filter-row .context-select .custom-select-group-label { border-bottom: var(--ui-divider-row) !important; }
 /* Reduce the bottom of the date strip by 3px without moving date lettering. */
 .picks-panel .board-sticky-controls > .board-day-selector > button { min-height: 51px; padding-bottom: 0; }
+
+/* Games of the Week uses the board inside the standard detail sheet. */
+.featured-vote-entry {
+  margin-inline: calc(-1 * var(--page-gutter));
+  width: calc(100% + 2 * var(--page-gutter));
+  border-radius: 0;
+  cursor: pointer;
+}
+.featured-vote-entry .settings-row-copy strong { white-space: normal; }
+.featured-vote-count {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--muted);
+  font-size: 12px;
+}
+.featured-vote-dialog {
+  inset: calc(env(safe-area-inset-top) + var(--header-height)) 0 calc(env(safe-area-inset-bottom) + var(--nav-height));
+  height: auto;
+  width: min(100%, 760px);
+  margin: 0 auto;
+  padding: 0;
+  color: var(--ink);
+}
+.featured-vote-dialog:not([open]) { display: none; }
+.featured-vote-dialog::backdrop { background: transparent; }
+.featured-vote-dialog .player-profile-head::before { content: none; }
+.featured-vote-board { padding-inline: var(--page-gutter); }
+.featured-vote-board .pick-board-content-surface > :is(.game-list, .board-empty-state),
+.picks-panel .board-league-group .game-list > .board-empty-state { margin-inline: 0; }
+.featured-vote-search {
+  padding: var(--space-2) 0;
+}
+.featured-vote-search .input { width: 100%; }
+.featured-vote-game { position: relative; }
+.picks-panel .featured-vote-game > .game-head { position: static; }
+.featured-vote-trigger { position: static; }
+.featured-vote-trigger > span { gap: var(--space-1); }
+.featured-vote-trigger::after {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  content: "";
+}
+.featured-vote-trigger:disabled::after { cursor: default; }
+.featured-vote-board .stacked-matchup .team-row { grid-template-columns: 38px minmax(0, 1fr); }
+.featured-vote-footer {
+  border-top: var(--ui-divider-section);
+  background: var(--panel);
+}
+.featured-vote-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--page-gutter);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* Bowl markets extend the regular matchup rows with two selection cells. */
+@media (max-width: 360px) {
+  .bowl-app > .container { padding-inline: var(--page-gutter); }
+  .bowl-scoreboard-header .header-slate { font-size: 13px; }
+}
+.picks-panel > .section-tabs.bowl-board-title {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  min-height: 44px;
+  text-align: center;
+}
+.bowl-board-title h1 {
+  grid-column: 2;
+  margin: 0;
+  font-size: 14px;
+}
+.bowl-board-title > span {
+  justify-self: end;
+  font-size: 12px;
+}
+.bowl-matchup-card { --bowl-market-width: clamp(51px, 16vw, 68px); }
+.picks-panel .bowl-matchup-card .stacked-matchup .team-row {
+  grid-template-columns: 38px minmax(0, 1fr) repeat(2, calc(var(--bowl-market-width) - var(--space-3)));
+  column-gap: var(--space-3);
+  padding-block: 0;
+  padding-right: 0;
+  cursor: default;
+}
+.bowl-market-cell {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  align-self: stretch;
+  gap: var(--space-1);
+  padding: 0 var(--space-1);
+  border: 0;
+  border-left: var(--ui-divider-row);
+  background: transparent;
+  color: var(--ink);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.bowl-matchup-card .team-row > .bowl-market-cell { margin-left: calc(-1 * var(--space-3)); }
+.bowl-market-cell small { color: var(--muted); font-size: 10px; }
+button.bowl-market-cell:enabled { cursor: pointer; }
+button.bowl-market-cell:enabled:active { background: var(--hover); }
+.bowl-market-cell[aria-pressed="true"] {
+  background: var(--blue-soft);
+  box-shadow: inset 0 -3px 0 var(--blue);
+}
+.bowl-market-cell:disabled:not([aria-pressed="true"]) { color: var(--muted); }
+.bowl-total-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(2, var(--bowl-market-width));
+  min-height: 44px;
+  border-top: var(--ui-divider-row);
+  background: var(--matchup-header-surface);
+}
+.bowl-total-row > span,
+.bowl-selection {
+  align-self: center;
+  padding: var(--space-2) var(--pick-content-inset);
+  font-size: 11px;
+}
+.bowl-selection {
+  border-top: var(--ui-divider-row);
+  background: var(--blue-soft);
+}
