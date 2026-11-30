@@ -120,14 +120,11 @@ export default function BowlChallengeApp(){
                 </button>
               </div>
               <div className="bowl-pick-market stacked-matchup">
-                <div className="bowl-market-head" aria-hidden="true">
-                  <span></span><span>SPREAD</span><span>ML</span>
-                </div>
                 {(["away","home"] as const).map(side=>{
                   const team=side==="away"?game.away_team:game.home_team;
                   const rank=side==="away"?game.away_rank:game.home_rank;
                   return <div className="bowl-market-team" key={side}>
-                    <div className="bowl-team">
+                    <div className="bowl-team-cell">
                       {rank!=null&&Number(rank)>0&&Number(rank)<=25&&<span className="bowl-rank">{rank}</span>}
                       <Team game={game} side={side}/>
                     </div>
@@ -138,6 +135,7 @@ export default function BowlChallengeApp(){
                         aria-label={team+" "+(market==="spread"?"spread "+choice.text.slice(team.length).trim():"moneyline")+" for "+choice.points.toFixed(2)+" points"}
                         aria-pressed={chosen} disabled={locked||Boolean(busy)}
                         onClick={()=>void save({action:"save",gameId:game.id,market,side},game.id)}>
+                        <span className="bowl-choice-label">{market==="spread"?"Spread":"Moneyline"}</span>
                         <b>{market==="spread"?choice.text.slice(team.length).trim():"ML"}</b>
                         <small>{choice.points.toFixed(2)} pts</small>
                       </button>:<span key={market} className="bowl-market-unavailable">—</span>;
