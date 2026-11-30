@@ -1,0 +1,133 @@
+import { getSupabaseAdmin } from "@/lib/supabaseServer";
+import { fetchActionNetworkMarkets } from "@/lib/actionNetworkMarkets";
+import { bowlEarnedPoints, bowlPotentialPoints, type BowlMarket, type BowlResult } from "@/lib/bowlChallengeScoring";
+import type { Game } from "@/lib/types";
+
+export const BOWL_SLUG = "bowl-challenge";
+export const BOWL_GROUP_YEAR = 2026;
+export const BOWL_START = "2026-12-04T00:00:00-06:00";
+export const BOWL_END = "2027-02-01T00:00:00-06:00";
+type Phase = "conference" | "bowl" | "cfp";
+const db = () => getSupabaseAdmin();
+
+export async function bowlContext(profileId: string) {
+  const { data: group, error: groupError } = await db().from("pickem_groups")
+    .select("id,slug,name").eq("slug",BOWL_SLUG).eq("is_active",true).single();
+  if (groupError || !group) throw new Error("Bowl Challenge is not available.");
+  const { data: member } = await db().from("group_members")
+    .select("profile_id").eq("group_id",group.id).eq("profile_id",profileId)
+    .eq("status","active").maybeSingle();
+  if (!member) throw new Error("You are not a member of Bowl Challenge.");
+  return group as {id:string;slug:string;name:string};
+}
+
+/** Uses ESPN's event metadata rather than assuming a neutral-site stadium identifies a CFP game. */
+async function phaseFromEspn(game: Game): Promise<{phase:Phase;label:string|null}> {
+  if (new Date(game.commence_time) < new Date("2026-12-07T00:00:00-06:00")) return {phase:"conference",label:"Conference Championships"};
+  try {
+    if (!game.espn_event_id) return {phase:"bowl",label:null};
+    const url = "https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=" + encodeURIComponent(game.espn_event_id);
+    const res = await fetch(url,{signal:AbortSignal.timeout(4500),next:{revalidate:86400}});
+    if (!res.ok) return {phase:"bowl",label:null};
+    const data = await res.json();
+    const competition = data.header?.competitions?.[0] || {};
+    const text = [competition.notes?.map((n:{headline?:string}) => n.headline).join(" "),competition.type?.text,
+      data.header?.gameNote,data.header?.season?.type?.name,data.header?.name,data.header?.events?.[0]?.name,
+      data.header?.competitions?.[0]?.conferenceCompetition?.displayName].filter(Boolean).join(" ");
+    const label = competition.notes?.[0]?.headline || null;
+    if (/college football playoff|CFP (first|quarter|semi|national)|playoff (first|quarter|semi|national)/i.test(text))
+      return {phase:"cfp",label};
+    return {phase:"bowl",label};
+  } catch {return {phase:"bowl",label:null};}
+}
+
+export async function syncBowlGames() {
+  const {data,error} = await db().from("games").select("*").eq("league","CFB")
+    .gte("commence_time",BOWL_START).lt("commence_time",BOWL_END)
+    .order("commence_time",{ascending:true});
+  if (error) throw new Error(error.message);
+  // The December 12 Army-Navy rivalry is not a conference title or bowl.
+  const games = (data || []).filter((g:Game) =>
+    new Date(g.commence_time) < new Date("2026-12-07T00:00:00-06:00") ||
+    new Date(g.commence_time) >= new Date("2026-12-13T00:00:00-06:00")) as Game[];
+  const {data:existing,error:existingError} = await db().from("bowl_challenge_games").select("*");
+  if (existingError) throw new Error(existingError.message);
+  const byId = new Map((existing || []).map((row:any)=>[row.game_id,row]));
+  const newGames = games.filter(g=>!byId.has(g.id));
+  const phases = await Promise.all(newGames.map(phaseFromEspn));
+  if(newGames.length) {
+    const rows = newGames.map((game,index)=>({game_id:game.id,...phases[index]}));
+    const {error:e}=await db().from("bowl_challenge_games").upsert(rows,{onConflict:"game_id",ignoreDuplicates:true});
+    if(e) throw new Error(e.message);
+  }
+  const upcoming = games.filter(g=>new Date(g.commence_time).getTime()>Date.now() && 
+    (!byId.get(g.id)?.away_spread || !byId.get(g.id)?.total));
+  if(upcoming.length) {
+    const quotes=await fetchActionNetworkMarkets(upcoming.slice(0,80));
+    for(const quote of quotes) {
+      if(quote.phase!=="pregame") continue;
+      const game=games.find(g=>g.id===quote.gameId);
+      if(!game || Date.now()>=new Date(game.commence_time).getTime()) continue;
+      const awayPoint=quote.spread && !quote.spread.suspended ? quote.spread.awayPoint : null;
+      const total=quote.total && !quote.total.suspended ? quote.total.points : null;
+      // Only accept two-sided, well-formed markets with consistent away/home orientation.
+      const validSpread=awayPoint!=null && Number.isFinite(awayPoint) && awayPoint!==0 &&
+        quote.spread && Math.abs(quote.spread.homePoint+awayPoint)<0.001;
+      const existingRow=byId.get(game.id);
+      const updates:Record<string,unknown>={};
+      if(validSpread && existingRow?.away_spread==null) updates.away_spread=awayPoint;
+      if(total!=null && Number.isFinite(total) && total>0 && existingRow?.total==null) updates.total=total;
+      if(Object.keys(updates).length) {
+        updates.quote_source="DraftKings";
+        updates.quoted_at=new Date().toISOString();
+        // Set-once values must not be overwritten by later market moves.
+        const {error:e}=await db().from("bowl_challenge_games").update(updates)
+          .eq("game_id",game.id)
+          .is("frozen_at",null);
+        if(e) throw new Error(e.message);
+      }
+    }
+  }
+  const {data:rows,error:rowsError}=await db().from("bowl_challenge_games").select("*");
+  if(rowsError) throw new Error(rowsError.message);
+  return games.map(game=>({...game,bowl:rows?.find((r:any)=>r.game_id===game.id)||null}))
+    .filter(game=>game.bowl!=null);
+}
+
+export async function gradeBowlPicks() {
+  const {data:rows,error}=await db().from("bowl_challenge_picks")
+    .select("id,game_id,market,side,selected_line,potential_points,graded_at,game:games(final_home_score,final_away_score,event_status,commence_time)")
+    .is("graded_at",null);
+  if(error) throw new Error(error.message);
+  let graded=0;
+  for(const pick of rows || []) {
+    const game:any=Array.isArray(pick.game)?pick.game[0]:pick.game;
+    const home=game?.final_home_score,away=game?.final_away_score;
+    // Scores are only authoritative after ESPN's final state, never during live play.
+    if(home==null || away==null || !/final|post/i.test(String(game?.event_status||""))) continue;
+    const diff=Number(home)-Number(away), total=Number(home)+Number(away), line=Number(pick.selected_line);
+    let outcome:number;
+    if(pick.market==="total") outcome=pick.side==="over" ? total-line : line-total;
+    else if(pick.market==="moneyline") outcome=pick.side==="home" ? diff : -diff;
+    else outcome=pick.side==="home" ? diff+line : -diff+line;
+    const result:BowlResult=outcome>0 ? "win" : outcome<0 ? "loss" : "push";
+    const points=bowlEarnedPoints(pick.market as BowlMarket,result,Number(pick.potential_points));
+    const {error:e,data:updated}=await db().from("bowl_challenge_picks")
+      .update({result,earned_points:points,graded_at:new Date().toISOString()})
+      .eq("id",pick.id).is("graded_at",null).select("id");
+    if(e) throw new Error(e.message);
+    if(updated?.length) graded++;
+  }
+  return graded;
+}
+
+export function selectionQuote(game:{home_team:string;away_team:string;bowl:{away_spread:number|null;total:number|null;phase:Phase}},
+market:BowlMarket,side:"away"|"home"|"over"|"under") {
+  if (market==="total") {
+    if(!["over","under"].includes(side)||game.bowl.total==null) throw new Error("Total is not available.");
+    return {line:Number(game.bowl.total),spread:0,points:bowlPotentialPoints("total",0,game.bowl.phase==="cfp")};
+  }
+  if(!["away","home"].includes(side)||game.bowl.away_spread==null) throw new Error("Spread is not available.");
+  const spread=side==="away"?Number(game.bowl.away_spread):-Number(game.bowl.away_spread);
+  return {line:market==="spread"?spread:0,spread,points:bowlPotentialPoints(market,spread,game.bowl.phase==="cfp")};
+}
