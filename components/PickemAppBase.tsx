@@ -1,5 +1,6 @@
 "use client";
 
+import CbbConferenceSelect from "@/components/CbbConferenceSelect";
 import BasketballFeatured, {loadFeatured,type FeaturedData} from "@/components/BasketballFeatured";
 import { buildTestWeek } from "@/lib/demoWeekFixture";
 import { pickCardSignature, completeSeasonStandings } from "@/lib/standingsDisplay";
@@ -17,7 +18,7 @@ import BasketballGameDetails from "@/components/BasketballGameDetails";
 import HeaderLeaguePicker from "@/components/HeaderLeaguePicker";
 import BoardDaySelector from "@/components/BoardDaySelector";
 import BoardLeagueSection from "@/components/BoardLeagueSection";
-import { cbbGameMatchesConference, conferenceAbbreviation, type CbbConferenceMap } from "@/lib/cbbConferences";
+import { cbbGameMatchesConference, type CbbConferenceMap } from "@/lib/cbbConferences";
 import { AppChrome } from "@/components/PersistentAppChrome";
 import PrimaryBottomNav from "@/components/PrimaryBottomNav";
 import { warmLeagueData } from "@/lib/leagueWarmup";
@@ -1498,22 +1499,8 @@ export default function PickemApp({ appSlug = "shaw-family" }: { appSlug?: AppSl
               ]}
               onChange={setConferenceFilter}
             />}
-            {(leagueFilter === "CBB" || (leagueFilter === "ALL" && appSlug === "friends-basketball")) && <MenuSelect
-              ariaLabel="Filter college basketball by conference or Top 25"
-              className="compact-select context-select"
-              value={cbbConferenceFilter}
-              sections={[
-                { options: [{ value: "ALL", label: "ALL CONF." }, { value: "TOP25", label: "TOP 25" }] },
-                ...(["POWER", "MID", "LOW"] as const).map(tier => ({
-                  label: tier === "POWER" ? "Power 5" : tier === "MID" ? "Mid-Major" : "Low-Major",
-                  options: [
-                    { value: tier, label: tier === "POWER" ? "ALL POWER 5" : tier === "MID" ? "ALL MID-MAJOR" : "ALL LOW-MAJOR" },
-                    ...(cbbConferences?.conferences.filter(conference => conference.category === tier)
-                      .map(conference => ({ value: conference.value, label: conferenceAbbreviation(conference.label) })) || [])
-                  ]
-                }))
-              ]}
-              onChange={setCbbConferenceFilter}
+            {(leagueFilter === "CBB" || (leagueFilter === "ALL" && appSlug === "friends-basketball")) && <CbbConferenceSelect
+              value={cbbConferenceFilter} onChange={setCbbConferenceFilter} conferences={cbbConferences}
             />}
             {leagueFilter === "DOGS" && <MenuSelect ariaLabel="Filter dogs by win value" className="compact-select context-select" value={dogValueFilter} sections={[{ options: [{ value: "ALL", label: "ALL DOGS" }, ...(["1", "2", "3"] as const).map((value) => ({ value, label: dogBonusText(value, pointsMode) }))] }]} onChange={(value) => setDogValueFilter(value as DogValueFilter)} />}
           </div>

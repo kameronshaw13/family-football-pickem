@@ -59,7 +59,7 @@ export function collegeBasketballTeamIdFromLogo(value: string | null | undefined
   const path = value?.match(/\/(\d+)(?:\.(?:png|svg|webp)|\?|$)/i)?.[1];
   return path || null;
 }
-export function cbbGameMatchesConference(game: Game, value: string, teams: Record<string, string>): boolean {
+export function cbbGameMatchesConference(game: Pick<Game, "away_rank" | "home_rank" | "away_logo_url" | "home_logo_url">, value: string, teams: Record<string, string>): boolean {
   if (value === "ALL") return true;
   if (value === "TOP25") return [game.away_rank, game.home_rank].some(rank => {
     const num = Number(rank);

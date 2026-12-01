@@ -935,22 +935,30 @@ html[data-theme="dark"] .picks-panel .board-filter-row .custom-select-option.sel
 .featured-vote-board { padding-inline: var(--page-gutter); }
 .featured-vote-board .pick-board-content-surface > :is(.game-list, .board-empty-state),
 .picks-panel .board-league-group .game-list > .board-empty-state { margin-inline: 0; }
-.featured-vote-search {
-  padding: var(--space-2) 0;
-}
-.featured-vote-search .input { width: 100%; }
-.featured-vote-matchup { position: relative; }
-.picks-panel .featured-vote-matchup .team-row { grid-template-columns: var(--card-logo-column) minmax(0, 1fr); }
-.featured-vote-trigger {
-  position: absolute;
-  z-index: 3;
-  inset: 0;
+.featured-vote-board .pick-board-content-surface > .game-list { border-top: 0; }
+.featured-vote-search { grid-column: 1 / 3; min-width: 0; }
+.featured-vote-game {
+  position: relative;
   display: grid;
-  place-items: center;
-  padding: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.featured-vote-game > .game-head { grid-area: 1 / 1; }
+.featured-vote-game > .stacked-matchup { grid-area: 2 / 1; }
+.picks-panel .featured-vote-game .team-row { grid-template-columns: var(--card-logo-column) minmax(0, 1fr); }
+.featured-vote-trigger {
+  grid-area: 2 / 1;
+  z-index: 3;
+  display: grid;
+  place-items: center end;
+  padding: 0 var(--pick-content-inset);
   border: 0;
   background: transparent;
   cursor: pointer;
+}
+.featured-vote-trigger::after {
+  position: absolute;
+  inset: 0;
+  content: "";
 }
 .featured-vote-circle {
   display: grid;
