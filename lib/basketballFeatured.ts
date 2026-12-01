@@ -46,7 +46,7 @@ export async function featuredBallot(supabase:SupabaseClient,context:GroupContex
  if(ballot.error)throw Error(ballot.error.message);
  const eligibleIds = new Set(games.map(game => game.id));
  const votes = (ballot.data?.game_ids as string[] | undefined)?.filter(id => eligibleIds.has(id)) ?? [];
- return {week,closes:window.close.toISOString(),games:games.map(g=>({id:g.id,away_team:g.away_team,home_team:g.home_team,commence_time:g.commence_time,league:g.league,away_logo_url:g.away_logo_url,home_logo_url:g.home_logo_url,away_rank:g.away_rank,home_rank:g.home_rank,neutral_site:g.neutral_site})),votes};
+ return {week,closes:window.close.toISOString(),games,votes};
 }
 export function ballotWeeks(context:GroupContext,now:Date){
  const current=basketballWeek(now,context.rules,context.group.timezone);

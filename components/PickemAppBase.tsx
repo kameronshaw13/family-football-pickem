@@ -1607,7 +1607,7 @@ export default function PickemApp({ appSlug = "shaw-family" }: { appSlug?: AppSl
       {tab === "card" && <section className="panel card-panel">
         <SectionTabs items={[{ id: "mine", label: "My Card", badge: myCardNotificationCount }, { id: "group", label: "League Cards", badge: leagueCardsNotificationCount }]} value={cardView} onChange={(value) => setCardView(value as CardView)} />
         {cardView === "mine" && <>
-          {appSlug==="friends-basketball"&&!previewActive&&<BasketballFeatured data={featured} week={data.week} picks={cardPicks} games={viewedGames} onPick={(game,team)=>addPick(game,team,"regular")} onRefresh={refreshFeatured} conferences={cbbConferences}/>}
+          {appSlug==="friends-basketball"&&!previewActive&&<BasketballFeatured data={featured} week={data.week} picks={cardPicks} games={viewedGames} onPick={(game,team)=>addPick(game,team,"regular")} onRefresh={refreshFeatured} onPreview={setMatchupPreviewGame} conferences={cbbConferences}/>}
           {!hideCardProgress && <CardProgress rule={rule} counts={regularCounts} hasDog={Boolean(myUnderdog)} dirty={stagedPicks !== null} />}
           <PickList
             picks={myUnderdog ? [...myRegular, myUnderdog] : myRegular}

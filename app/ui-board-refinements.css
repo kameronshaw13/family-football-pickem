@@ -956,10 +956,25 @@ html[data-theme="dark"] .picks-panel .board-filter-row .custom-select-option.sel
   cursor: pointer;
 }
 .featured-vote-trigger::after {
-  position: absolute;
-  inset: 0;
-  content: "";
+  content: none;
 }
+.featured-vote-game .game-time,
+.featured-required-game .game-time { text-transform: none; }
+.featured-vote-game .game-time-group,
+.featured-required-game .game-time-group { min-width: 0; flex-wrap: wrap; gap: 2px 5px; }
+.featured-vote-game .matchup-preview-actions,
+.featured-required-game .matchup-preview-actions { flex: 0 0 auto; }
+.featured-vote-board .game-list > .featured-vote-game,
+.featured-required-section .game-list > .featured-required-game { border-top: 0; border-bottom: var(--ui-divider-section); }
+.featured-vote-board .game-list > .featured-vote-game:last-child,
+.featured-required-section .game-list > .featured-required-game:last-child { border-bottom: 0; }
+.featured-vote-game > .game-head,
+.featured-required-game > .game-head { border-top: 0; }
+.featured-vote-board .featured-vote-game .stacked-matchup,
+.featured-required-section .featured-required-game .stacked-matchup { border: 0; }
+.featured-vote-board .featured-vote-game .team-row,
+.featured-required-section .featured-required-game .team-row { border-bottom: 0; }
+.featured-vote-board .featured-vote-game .team-row { padding-right: calc(var(--pick-content-inset) + 40px); }
 .featured-vote-circle {
   display: grid;
   width: 30px;

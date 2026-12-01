@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronRight, Vote } from "lucide-react";
 import { getClientSessionToken } from "@/lib/clientSession";
 import { cbbGameMatchesConference, type CbbConferenceMap } from "@/lib/cbbConferences";
 import BoardDaySelector from "@/components/BoardDaySelector";
 import GameDetailClose from "@/components/GameDetailClose";
 import MatchupCardFrame from "@/components/MatchupCardFrame";
+import BasketballMatchupPreview from "@/components/BasketballMatchupPreview";
 import NumericText from "@/components/NumericText";
 import { BoardTeamIdentity, matchupSeparator, timeText } from "@/components/PickemPresentationShared";
 import { formatOrdinalDate, matchupDateFormatter } from "@/lib/displayDates";
@@ -15,7 +16,7 @@ import CbbConferenceSelect from "@/components/CbbConferenceSelect";
 import type { Game, Pick as SavedPick } from "@/lib/types";
 import { normalizeSpreadForSelectedTeam, spreadText } from "@/lib/spreads";
 
-type Candidate = Pick<Game, "id" | "away_team" | "home_team" | "commence_time" | "league" | "away_logo_url" | "home_logo_url" | "away_rank" | "home_rank" | "neutral_site">;
+type Candidate = Game;
 const NO_VOTES: string[] = [];
 
 type Ballot = { week: number; closes: string; games: Candidate[]; votes: string[] };
@@ -23,6 +24,19 @@ export type FeaturedData = { week: number; ballots: Ballot[]; requiredGames: Gam
 
 function matchupDate(iso: string) {
  return formatOrdinalDate(matchupDateFormatter, new Date(iso));
+}
+const featuredDayFormatter = new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "America/Chicago" });
+function featuredGameDate(iso: string) {
+ const date = new Date(iso);
+ if (!Number.isFinite(date.getTime())) return "Date unavailable";
+ const day = gameDayKey(iso) === gameDayKey(new Date().toISOString()) ? "Today" : featuredDayFormatter.format(date).replace(/,/g, "");
+ return `${day} at ${timeText(iso)}`;
+}
+function FeaturedGameHeader({ game, onPreview }: { game: Game; onPreview: () => void }) {
+ return <div className="game-head compact-game-head">
+  <div className="game-time-group"><span className="game-time"><NumericText text={featuredGameDate(game.commence_time)} /></span>{game.neutral_site && <span className="game-neutral-site">Neutral</span>}</div>
+  <div className="matchup-preview-actions"><button type="button" className="matchup-preview-trigger game-tracker-trigger" onClick={onPreview}><span>Matchup Preview</span></button></div>
+ </div>;
 }
 function matchupName(game: Candidate) {
  return game.away_team + matchupSeparator(game) + game.home_team;
@@ -35,16 +49,19 @@ export async function loadFeatured(): Promise<FeaturedData> {
  return data;
 }
 
-export default function BasketballFeatured({ data, week, picks, games, onPick, onRefresh, conferences }: {
+export default function BasketballFeatured({ data, week, picks, games, onPick, onRefresh, onPreview, conferences }: {
  data: FeaturedData | null;
  week: number;
  picks: SavedPick[];
  games: Game[];
  onPick: (game: Game, team: string) => void;
  onRefresh: () => void;
+ onPreview: (game: Game) => void;
  conferences?: CbbConferenceMap | null;
 }) {
  const [active, setActive] = useState<number | null>(null);
+ const [previewGame, setPreviewGame] = useState<Game | null>(null);
+ const closePreview = useCallback(() => setPreviewGame(null), []);
  const [drafts, setDrafts] = useState<Record<number, string[]>>({});
  const [conferenceFilter, setConferenceFilter] = useState("ALL");
  const [dayFilter, setDayFilter] = useState("ALL");
@@ -75,7 +92,7 @@ export default function BasketballFeatured({ data, week, picks, games, onPick, o
  }, [candidates, selected, conferenceFilter, dayFilter, search, conferences]);
  useEffect(() => {
   const sheet = dialog.current;
-  if (!sheet || openWeek == null) return;
+  if (!sheet || openWeek == null || previewGame) return;
   sheet.showModal();
   const original = document.body.style.overflow;
   document.body.style.overflow = "hidden";
@@ -83,7 +100,7 @@ export default function BasketballFeatured({ data, week, picks, games, onPick, o
    sheet.close();
    document.body.style.overflow = original;
   };
- }, [openWeek]);
+ }, [openWeek, previewGame]);
  useEffect(() => {
   if (ballot && dayFilter !== "ALL" && !days.includes(dayFilter)) setDayFilter("ALL");
  }, [ballot, days, dayFilter]);
@@ -134,15 +151,15 @@ export default function BasketballFeatured({ data, week, picks, games, onPick, o
     <span className="featured-vote-count"><NumericText text={`${count}/2`} /><ChevronRight size={17} aria-hidden="true" /></span>
    </button>;
   })}
-  {data.week === week && data.requiredGames.length > 0 && <section className="pick-section picks-panel" aria-label="Required Games of the Week picks">
+  {data.week === week && data.requiredGames.length > 0 && <section className="pick-section picks-panel featured-required-section" aria-label="Required Games of the Week picks">
    <h3>Games of the Week · Required Picks</h3>
    <div className="game-list">
     {data.requiredGames.map(stored => {
      const game = games.find(g => g.id === stored.id) || stored;
      const pick = picks.find(p => p.game_id === game.id);
      const locked = Date.now() >= new Date(game.commence_time).getTime() || pick?.status === "locked";
-     return <MatchupCardFrame key={game.id}>
-      <div className="game-head compact-game-head"><span className="game-time"><NumericText text={matchupDate(game.commence_time)} /></span></div>
+     return <MatchupCardFrame key={game.id} className="featured-required-game">
+      <FeaturedGameHeader game={game} onPreview={() => onPreview(game)} />
       <div className="stacked-matchup" data-neutral-site={game.neutral_site || undefined} role="group" aria-label={matchupName(game)}>
        {(["away", "home"] as const).map(side => {
         const team = game[`${side}_team`];
@@ -182,12 +199,8 @@ export default function BasketballFeatured({ data, week, picks, games, onPick, o
       {visible.length > 0 && <div className="game-list">
        {visible.map(game => {
         const checked = selected.includes(game.id);
-        const showDate = dayFilter === "ALL" || gameDayKey(game.commence_time) !== dayFilter;
         return <MatchupCardFrame className="featured-vote-game" key={game.id}>
-         <div className="game-head compact-game-head">
-          <span className="game-time"><NumericText text={showDate ? matchupDate(game.commence_time) : timeText(game.commence_time)} /></span>
-          <span className="game-time">{game.league}</span>
-         </div>
+         <FeaturedGameHeader game={game} onPreview={() => setPreviewGame(game)} />
          <div className="stacked-matchup" data-neutral-site={game.neutral_site || undefined}>
           {(["away", "home"] as const).map(side => <div key={side} className={`team-row ${side}-row`}>
            <BoardTeamIdentity game={game} team={game[`${side}_team`]} />
@@ -213,5 +226,6 @@ export default function BasketballFeatured({ data, week, picks, games, onPick, o
     </div>
    </footer>
   </dialog>}
+  {previewGame && <BasketballMatchupPreview key={previewGame.id} game={previewGame} onClose={closePreview} />}
  </>;
 }
