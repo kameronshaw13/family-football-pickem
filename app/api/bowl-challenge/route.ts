@@ -8,8 +8,11 @@ import {bowlChampionshipTiebreakDistance} from "@/lib/bowlChallengeScoring";
 export const dynamic="force-dynamic";
 export const revalidate=0;
 const headers={"Cache-Control":"private, no-store"};
+const existingPick = { gameId: z.string().min(1), pickId: z.string().uuid(), updatedAt: z.string().min(1) };
 const bodySchema=z.discriminatedUnion("action",[
  z.object({action:z.literal("save"),gameId:z.string().min(1),market:z.enum(["spread","moneyline","total"]),side:z.enum(["away","home","over","under"])}),
+ z.object({action:z.literal("lock"), ...existingPick}),
+ z.object({action:z.literal("remove"), ...existingPick}),
  z.object({action:z.literal("tiebreak"),total:z.number().int().min(0).max(250)})
 ]);
 async function authenticated(req:NextRequest){
@@ -73,6 +76,19 @@ export async function POST(req:NextRequest){
        .upsert({group_id:group.id,profile_id:profile.id,predicted_combined_score:body.total,updated_at:new Date().toISOString()});
      if(error) throw new Error(error.message);
      return NextResponse.json({ok:true},{headers});
+   }
+   if (body.action === "lock" || body.action === "remove") {
+     const table = supabase.from("bowl_challenge_picks");
+     const operation = body.action === "lock"
+       ? table.update({ locked_at: new Date().toISOString(), updated_at: new Date().toISOString() })
+       : table.delete();
+     const { data: pick, error } = await operation
+       .eq("id", body.pickId).eq("game_id", body.gameId).eq("profile_id", profile.id)
+       .eq("group_id", group.id).eq("updated_at", body.updatedAt).is("locked_at", null).is("graded_at", null)
+       .select("*").maybeSingle();
+     if (error) throw Object.assign(new Error(error.message), { status: 409 });
+     if (!pick) throw Object.assign(new Error("This pick changed or is already locked."), { status: 409 });
+     return NextResponse.json(body.action === "lock" ? { ok: true, pick } : { ok: true }, { headers });
    }
    const [{data:game,error:gameError},{data:market,error:marketError}]=await Promise.all([
      supabase.from("games").select("*").eq("id",body.gameId).single(),

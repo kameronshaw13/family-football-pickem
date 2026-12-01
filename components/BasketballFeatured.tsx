@@ -189,7 +189,7 @@ export default function BasketballFeatured({ data, week, picks, games, onPick, o
           <span className="game-time">{game.league}</span>
          </div>
          <div className="stacked-matchup" data-neutral-site={game.neutral_site || undefined}>
-          {(["away", "home"] as const).map(side => <div key={side} className={`team-row ${side}-row${checked ? " picked-side" : ""}`}>
+          {(["away", "home"] as const).map(side => <div key={side} className={`team-row ${side}-row`}>
            <BoardTeamIdentity game={game} team={game[`${side}_team`]} />
           </div>)}
          </div>

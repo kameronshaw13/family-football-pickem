@@ -936,7 +936,7 @@ html[data-theme="dark"] .picks-panel .board-filter-row .custom-select-option.sel
 .featured-vote-board .pick-board-content-surface > :is(.game-list, .board-empty-state),
 .picks-panel .board-league-group .game-list > .board-empty-state { margin-inline: 0; }
 .featured-vote-board .pick-board-content-surface > .game-list { border-top: 0; }
-.featured-vote-search { grid-column: 1 / 3; min-width: 0; }
+.featured-vote-search.input { grid-column: 1 / 3; min-width: 0; min-height: 40px; padding-block: var(--space-1); }
 .featured-vote-game {
   position: relative;
   display: grid;
@@ -976,6 +976,7 @@ html[data-theme="dark"] .picks-panel .board-filter-row .custom-select-option.sel
   background: var(--blue-soft);
   color: var(--ink);
 }
+.featured-vote-trigger:focus-visible { outline: 0; }
 .featured-vote-trigger:focus-visible .featured-vote-circle { outline: 2px solid var(--blue); }
 .featured-vote-footer {
   border-top: var(--ui-divider-section);
@@ -1017,6 +1018,9 @@ html[data-theme="dark"] .picks-panel .board-filter-row .custom-select-option.sel
 }
 .picks-panel .bowl-phase-tabs > button > span { white-space: normal; }
 .bowl-board-empty { margin-inline: 0; }
+.bowl-matchup-card .game-time { text-transform: none; }
+.bowl-pick-points { display: inline-flex; align-items: center; }
+.bowl-pick-points .ui-separator-dot { color: var(--ink); transform: none; }
 .bowl-matchup-card { --bowl-market-width: clamp(51px, 16vw, 68px); }
 .picks-panel .bowl-matchup-card .stacked-matchup .team-row {
   grid-template-columns: 38px minmax(0, 1fr) repeat(2, calc(var(--bowl-market-width) - var(--space-3)));
@@ -1051,7 +1055,7 @@ button.bowl-market-cell:enabled:active { background: var(--hover); }
 .bowl-total-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) repeat(2, var(--bowl-market-width));
-  min-height: 44px;
+  min-height: 52px;
   border-top: var(--ui-divider-row);
   background: var(--matchup-header-surface);
 }
