@@ -2136,6 +2136,16 @@ button, input, select, textarea {
 }
 
 
+/* Standings and bank tables use straight, full-width dividers. */
+.standings-panel > .scoreboard-heading > h2 {
+  justify-content: center;
+}
+.standings-panel :is(.leaderboard, .bank-summary-grid, .bank-week-results) {
+  border-radius: 0;
+  border-inline: 0;
+  box-shadow: none;
+}
+
 /* Shape hierarchy: soft 4px surfaces, crisp 2px labels, flat connected rows.
    Game details retain their more rounded internal treatment. */
 .game-tracker-sheet, .matchup-preview-sheet {
