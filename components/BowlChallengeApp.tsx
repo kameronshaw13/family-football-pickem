@@ -39,9 +39,9 @@ const PHASES = [
  { id: "cfp", name: "College Football Playoff · 2× Points", tag: "CFP" },
 ] as const;
 const PHASE_FILTER = [
- { id: "all", name: "All" },
- { id: "bowl", name: "Bowl" },
- { id: "conference", name: "CFB Conference Championships" },
+ { id: "all", name: "All Games" },
+ { id: "bowl", name: "Bowl Games" },
+ { id: "conference", name: "Conference Championships" },
  { id: "cfp", name: "Playoff Games" },
 ] as const;
 function formatLine(n:number){return n>0?"+"+n:String(n);}
@@ -246,6 +246,9 @@ export default function BowlChallengeApp(){
   return byGame;
  }, [board, pendingPicks]);
  const games = board?.games ?? [];
+ const visiblePhases = PHASES.filter(phase => filter === "all" || filter === phase.id)
+  .map(phase => ({ ...phase, games: games.filter(game => game.bowl.phase === phase.id) }))
+  .filter(phase => phase.games.length > 0);
  const header=<header className="scoreboard-header bowl-scoreboard-header"><div className="scoreboard-main">
     <HeaderLeaguePicker activeSlug="bowl-challenge" currentTab={tab as LeagueTab} onSelect={onLeagueSelect}/>
     <div className="header-actions"><div className="header-slate">Bowl Challenge</div></div>
@@ -271,17 +274,15 @@ export default function BowlChallengeApp(){
         </div>
        </div>
        <div className="pick-board-content-surface">
-        <div className="game-days board-league-days">
-         {PHASES.filter(phase => filter === "all" || filter === phase.id).map(phase => {
-          const phaseGames = games.filter(game => game.bowl.phase === phase.id);
-          return <BoardLeagueSection key={phase.id} league={phase.tag} label={phase.name}>
-           {phaseGames.length === 0 && <div className="empty-state board-empty-state">Games will appear when the official matchups are scheduled.</div>}
-           {phaseGames.map(game => <BowlMatchup key={game.id} game={game} pick={myByGame.get(game.id)} saving={Boolean(pendingPicks[game.id])}
+        {visiblePhases.length === 0 ? <div className="empty-state board-empty-state bowl-board-empty">
+         Games will appear when the official matchups are scheduled.
+        </div> : <div className="game-days board-league-days">
+         {visiblePhases.map(phase => <BoardLeagueSection key={phase.id} league={phase.tag} label={phase.name}>
+           {phase.games.map(game => <BowlMatchup key={game.id} game={game} pick={myByGame.get(game.id)} saving={Boolean(pendingPicks[game.id])}
             onPreview={() => setPreview(game)}
             onChoice={choice => void savePick(game, choice)} />)}
-          </BoardLeagueSection>;
-         })}
-        </div>
+         </BoardLeagueSection>)}
+        </div>}
        </div>
       </>}
      </section>}
