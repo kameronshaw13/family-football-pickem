@@ -74,19 +74,20 @@ export async function POST(req:NextRequest){
      if(error) throw new Error(error.message);
      return NextResponse.json({ok:true},{headers});
    }
-   const {data:game,error:gameError}=await supabase.from("games").select("*").eq("id",body.gameId).single();
-   const {data:market,error:marketError}=await supabase.from("bowl_challenge_games")
-     .select("*").eq("game_id",body.gameId).single();
+   const [{data:game,error:gameError},{data:market,error:marketError}]=await Promise.all([
+     supabase.from("games").select("*").eq("id",body.gameId).single(),
+     supabase.from("bowl_challenge_games").select("*").eq("game_id",body.gameId).single()
+   ]);
    if(gameError||marketError||!market||!game) throw Object.assign(new Error("Game is not on the Bowl Challenge board."),{status:404});
    if(Date.now()>=new Date(game.commence_time).getTime()) throw Object.assign(new Error("Picks locked at kickoff."),{status:409});
    const quote=selectionQuote({...game,bowl:market},body.market,body.side);
    // No client-supplied lines, odds, player identity, or potential points are trusted.
-   const {error}=await supabase.from("bowl_challenge_picks").upsert({
+   const {data:pick,error}=await supabase.from("bowl_challenge_picks").upsert({
      group_id:group.id,profile_id:profile.id,game_id:body.gameId,market:body.market,side:body.side,
      selected_line:quote.line,spread_at_pick:quote.spread,potential_points:quote.points,
      updated_at:new Date().toISOString()
-   },{onConflict:"profile_id,game_id"});
+   },{onConflict:"profile_id,game_id"}).select("*").single();
    if(error) throw Object.assign(new Error(error.message),{status:409});
-   return NextResponse.json({ok:true},{headers});
+   return NextResponse.json({ok:true,pick},{headers});
  }catch(error){return fail(error);}
 }

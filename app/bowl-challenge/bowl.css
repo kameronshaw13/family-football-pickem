@@ -2,15 +2,9 @@
 .bowl-main{max-width:780px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 78px) 0 calc(env(safe-area-inset-bottom) + 90px)}
 .bowl-heading{display:flex;align-items:center;justify-content:center;position:relative;padding:12px 16px;background:var(--surface-soft);border-bottom:1px solid #aeb4b7;gap:12px}
 .bowl-heading h1{margin:0;font-size:20px;font-weight:700}
-.bowl-heading span{position:absolute;right:12px;font-size:12px;font-weight:700;white-space:nowrap}
 .bowl-section{margin-top:12px;background:#fff;border-block:1px solid #b8bfc2}
 .bowl-section h2{background:var(--surface-soft);font-size:15px;margin:0;text-align:center;padding:10px 12px;border-bottom:1px solid #c7cacc}
 .bowl-empty{padding:17px 16px;color:#58636b;font-size:14px}
-.bowl-summary,.bowl-history{background:#fff;padding:15px;border-bottom:1px solid #d9dcde}
-.bowl-summary{display:flex;justify-content:space-between;background:var(--surface-soft)}
-.bowl-history{display:flex;flex-direction:column;gap:7px;font-size:13px}
-.bowl-history>span{font-weight:700}
-.bowl-history button{align-self:flex-start;border:1px solid #b3bcc2;background:var(--surface-soft);border-radius:5px;padding:7px 12px;font:inherit}
 .bowl-standing{border-bottom:1px solid #d9dcde}
 .bowl-standing>button{width:100%;display:flex;justify-content:space-between;border:0;background:#fff;padding:15px;font:inherit;font-size:14px;text-align:left}
 .bowl-standing-history{background:var(--surface-soft);padding:4px 15px 12px}

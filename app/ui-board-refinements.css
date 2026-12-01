@@ -996,22 +996,26 @@ html[data-theme="dark"] .picks-panel .board-filter-row .custom-select-option.sel
   .bowl-app > .container { padding-inline: var(--page-gutter); }
   .bowl-scoreboard-header .header-slate { font-size: 13px; }
 }
-.picks-panel > .section-tabs.bowl-board-title {
+:is(.picks-panel, .card-panel) > .section-tabs.bowl-board-title {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
+  grid-template-columns: 1fr;
+  place-items: center;
   min-height: 44px;
   text-align: center;
 }
 .bowl-board-title h1 {
-  grid-column: 2;
   margin: 0;
   font-size: 14px;
 }
-.bowl-board-title > span {
-  justify-self: end;
-  font-size: 12px;
+.picks-panel .board-sticky-controls > .bowl-phase-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr 2.5fr 1.5fr;
+  padding-inline: var(--page-gutter);
 }
+.picks-panel .board-sticky-controls > .bowl-phase-tabs > button {
+  min-width: 0;
+}
+.picks-panel .bowl-phase-tabs > button > span { white-space: normal; }
 .bowl-matchup-card { --bowl-market-width: clamp(51px, 16vw, 68px); }
 .picks-panel .bowl-matchup-card .stacked-matchup .team-row {
   grid-template-columns: 38px minmax(0, 1fr) repeat(2, calc(var(--bowl-market-width) - var(--space-3)));
@@ -1050,13 +1054,8 @@ button.bowl-market-cell:enabled:active { background: var(--hover); }
   border-top: var(--ui-divider-row);
   background: var(--matchup-header-surface);
 }
-.bowl-total-row > span,
-.bowl-selection {
+.bowl-total-row > span {
   align-self: center;
   padding: var(--space-2) var(--pick-content-inset);
   font-size: 11px;
-}
-.bowl-selection {
-  border-top: var(--ui-divider-row);
-  background: var(--blue-soft);
 }
