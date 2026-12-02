@@ -1233,7 +1233,8 @@ export default function PickemApp({ appSlug = "shaw-family" }: { appSlug?: AppSl
   // The matchup identity survives rescheduling and regenerated internal game IDs.
   // Continue to recognize existing stored ESPN / database favorites as well.
   const pickedGame = (game: Game) => cardPicks.some(p => p.game_id === game.id);
-  const isFavoriteGame = (game: Game) => favorites.isFavorite(game, pickedGame(game));
+  const sideBetGameIds = new Set([...sideBets, ...(previewActive ? [] : sideBetLedger)].filter(bet => (bet.status === "accepted" || bet.status === "settled") && (bet.creator_id === currentUser.id || bet.accepted_by === currentUser.id)).map(bet => bet.game_id));
+  const isFavoriteGame = (game: Game) => favorites.isFavorite(game, pickedGame(game), sideBetGameIds.has(game.id));
   // Favorites are scoped to the selected calendar day, just like the board.
   const favoriteDayGames = viewedGames.filter(game => gameDayKey(game.commence_time) === selectedDayKey && isFavoriteGame(game))
     .filter(game => appSlug === "friends-basketball" ? game.league === "CBB" || game.league === "NBA" : game.league === "CFB" || game.league === "NFL")
@@ -1243,7 +1244,7 @@ export default function PickemApp({ appSlug = "shaw-family" }: { appSlug?: AppSl
   // Keep CBB/NBA and CFB/NFL visibly separate on the selected day.
   // The league heading for each group can collapse its games independently.
   const boardLeagueGroups = groupBoardGames(otherDayGames, appSlug === "friends-basketball", clock);
-  const toggleFavoriteGame = (game: Game) => favorites.toggleGame(game,pickedGame(game));
+  const toggleFavoriteGame = (game: Game) => favorites.toggleGame(game,pickedGame(game),sideBetGameIds.has(game.id));
   const renderBoardGame = (game: Game) => <GameCard key={game.id} game={game} picks={cardPicks}
     statusFilter={boardStatusForGame(game, clock, weekIsOpen)} leagueFilter={leagueFilter} weekIsOpen={weekIsOpen} now={clock}
     pointsMode={pointsMode} modelStars={cfbModelEdges[game.id]?.stars || 0}
@@ -1308,7 +1309,6 @@ export default function PickemApp({ appSlug = "shaw-family" }: { appSlug?: AppSl
     if (counts.cfb > rule.regularTotal - rule.nflMinimum) return notify(`This week requires ${rule.nflMinimum} NFL regular pick${rule.nflMinimum === 1 ? "" : "s"}.`, "error");
     if (counts.nfl > rule.regularTotal - rule.cfbMinimum) return notify(`This week requires ${rule.cfbMinimum} CFB regular pick${rule.cfbMinimum === 1 ? "" : "s"}.`, "error");
     stageCard(nextCard);
-    if (!previewActive) favorites.autoStar(game);
   }
 
   function removePick(pick: Pick) {
@@ -1693,6 +1693,8 @@ export default function PickemApp({ appSlug = "shaw-family" }: { appSlug?: AppSl
         favoriteTeams={favorites.teams}
         favoriteTeamGames={viewedGames}
         onFavoriteTeamToggle={favorites.toggleTeam}
+        favoriteMode={favorites.mode}
+        onFavoriteModeChange={favorites.changeMode}
       /></div>
     </main>
     {currentPreviewGame && (isBasketballLeague(currentPreviewGame.league)

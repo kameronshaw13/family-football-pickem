@@ -419,3 +419,11 @@ html[data-theme="dark"] .score-bug-team.outcome-loss .team-logo {
 }
 
 
+
+/* Match profile and notification title typography; use shared menu styling. */
+.settings-panel .settings-profile-card .settings-row-copy strong,
+.settings-panel .notification-settings-heading strong { font-size:13px; font-weight:700; }
+.settings-panel .settings-favorite-mode { display:grid; grid-template-columns:minmax(0,1fr) minmax(110px,42%); gap:8px; align-items:center; padding:8px var(--page-gutter); overflow:visible; border-bottom:0; }
+.settings-favorite-mode .custom-select { min-width:0; }
+.settings-favorite-mode .custom-select-menu { z-index:30; }
+.settings-favorite-mode .settings-row-copy span { white-space:normal; }

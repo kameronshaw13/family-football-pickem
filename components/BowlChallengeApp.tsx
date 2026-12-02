@@ -11,6 +11,7 @@ import { useFavorites } from "@/lib/favorites";
 import BoardLeagueSection from "@/components/BoardLeagueSection";
 import MatchupCardFrame from "@/components/MatchupCardFrame";
 import PickCardRow from "@/components/PickCardRow";
+import SectionTabs from "@/components/SectionTabs";
 import { hasPickScoreBug, PickScoreBug } from "@/components/PickemPickViews";
 import NumericText from "@/components/NumericText";
 import { BoardTeamIdentity, LivePeriodText, LockedPickIndicator, MatchupLogoPair, ResponsiveTeamName, ResponsiveText, TeamLogo, abbreviatedTeamName, cardGameStateText, displayTeamName, logoForTeam, matchupSeparator, timeText } from "@/components/PickemPresentationShared";
@@ -167,6 +168,7 @@ export default function BowlChallengeApp(){
  const fromUrl=params.get("view") as Tab|null;
  const [tab,setTab]=useState<Tab>(fromUrl&&TABS.includes(fromUrl)?fromUrl:"picks");
  const [board,setBoard]=useState<Board|null>(null);
+ const [cardView,setCardView]=useState<"mine"|"group">("mine");
  const favorites = useFavorites(board?.profileId,"bowl");
  const [saveError,setError]=useState(""),[savingTiebreak,setSavingTiebreak]=useState(false);
  const [day, setDay] = useState("");
@@ -324,8 +326,8 @@ export default function BowlChallengeApp(){
       </>}
      </section>}
      {tab === "card" && <section className="panel card-panel">
-      <div className="section-tabs bowl-board-title"><h1>My Card</h1></div>
-      {board && <div className="pick-section">
+      <SectionTabs items={[{id:"mine",label:"My Card"},{id:"group",label:"League Cards"}]} value={cardView} onChange={value=>setCardView(value==="group"?"group":"mine")} />
+      {board && cardView === "mine" && <div className="pick-section">
        <h3>Picks</h3>
        {myByGame.size === 0 && <p className="muted card-empty-picks">None yet.</p>}
        {[...games].sort((a, b) => Date.parse(a.commence_time) - Date.parse(b.commence_time)).map(game => {
@@ -335,6 +337,7 @@ export default function BowlChallengeApp(){
          onLock={() => void updateCardPick(game, pick, "lock")} onRemove={() => void updateCardPick(game, pick, "remove")} />;
        })}
       </div>}
+      {board && cardView === "group" && <div className="group-list">{[...board.standings].sort((a,b)=>a.name.localeCompare(b.name)).map(player=> <div className="group-card" key={player.id}><h3>{player.name}</h3>{!board.picks.some(p=>p.profile_id===player.id) && <p className="muted group-empty-picks">No picks yet.</p>}{[...games].sort((a,b)=>Date.parse(a.commence_time)-Date.parse(b.commence_time)).map(game=>{const pick=player.id===board.profileId?myByGame.get(game.id):board.picks.find(p=>p.profile_id===player.id&&p.game_id===game.id);return pick && <BowlCardPick key={game.id} game={game} pick={pick} saving={false} readOnly onPreview={()=>setPreview(game)} onLock={()=>{}} onRemove={()=>{}}/>;})}</div>)}</div>}
      </section>}
      {board && tab === "standings" && <section className="panel standings-panel">
       <div className="section-tabs bowl-board-title"><h1>Standings</h1></div>

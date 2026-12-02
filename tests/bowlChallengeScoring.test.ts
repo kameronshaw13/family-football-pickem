@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {bowlPotentialPoints,bowlEarnedPoints,bowlChampionshipTiebreakDistance} from "../lib/bowlChallengeScoring.ts";
 
 test("all finalized underdog moneyline tiers and boundaries",()=>{
- const tiers:[[number,number],...Array<[number,number]>]=[[0.5,1.25],[4.5,1.25],[5,1.8],[9.5,1.8],[10,2.75],[14.5,2.75],[15,4.75],[19.5,4.75],[20,6],[40,6]];
+ const tiers:[[number,number],...Array<[number,number]>]=[[0.5,1.4],[4.5,1.4],[5,2],[9.5,2],[10,3],[14.5,3],[15,5.25],[19.5,5.25],[20,6],[40,6]];
  for(const [spread,points] of tiers) assert.equal(bowlPotentialPoints("moneyline",spread),points);
 });
 test("all finalized favorite moneyline tiers",()=>{

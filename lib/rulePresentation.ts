@@ -96,7 +96,7 @@ const pickLocks = [
 export function ruleSections(appSlug: AppSlug | "bowl-challenge", rules: GroupRules = {}): RuleSection[] {
   if (appSlug === "bowl-challenge") return [
     { title: "Bowl Challenge", items: ["One spread, moneyline, or over/under selection per game; picks close at kickoff.", "Conference championships, bowls, and the College Football Playoff count. CFP results are worth double.", "Picks are visible to all Bowl Challenge members as soon as they are submitted. There are no weekly pick limits or underdog requirements."] },
-    { title: "Scoring", items: ["Spreads and totals earn 1 point for wins, 0.5 for pushes, and 0 for losses.", "Winning underdog moneylines earn 1.25 / 1.8 / 2.75 / 4.75 / 6 points for +0.5–4.5 / +5–9.5 / +10–14.5 / +15–19.5 / +20+.", "Winning favorite moneylines earn 0.85 / 0.7 / 0.6 / 0.55 / 0.5 points for the corresponding negative spreads.", "CFP games double all awards; a missed or losing pick earns zero."] },
+    { title: "Scoring", items: ["Spreads and totals earn 1 point for wins, 0.5 for pushes, and 0 for losses.", "Winning underdog moneylines earn 1.4 / 2 / 3 / 5.25 / 6 points for +0.5–4.5 / +5–9.5 / +10–14.5 / +15–19.5 / +20+.", "Winning favorite moneylines earn 0.85 / 0.7 / 0.6 / 0.55 / 0.5 points for the corresponding negative spreads.", "CFP games double all awards; a missed or losing pick earns zero."] },
     { title: "Standings", items: ["Cumulative points determine ranking throughout the postseason.", "Ties are broken by closest predicted combined final score for the national championship."] }
   ];
   if (appSlug === "friends-basketball") {

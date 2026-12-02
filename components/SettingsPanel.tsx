@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { ChevronDown, ChevronRight, KeyRound, LogOut, Moon, ScrollText, Sun, UserRound } from "lucide-react";
 import FavoriteTeamsSettings from "@/components/FavoriteTeamsSettings";
-import type { FavoriteTeam } from "@/lib/favorites";
+import MenuSelect from "@/components/MenuSelect";
+import type { FavoriteTeam, FavoriteMode } from "@/lib/favorites";
 import type { Game, Profile } from "@/lib/types";
 import type { AppSlug } from "@/lib/rulePresentation";
 import type { PickemAppSlug } from "@/lib/authUsers";
@@ -43,7 +44,7 @@ export default function SettingsPanel({
   onHideAcceptedBetsChange,
   selectedLeagueSlug,
   onLeagueSelect,
-  favoriteTeams = [], favoriteTeamGames = [], onFavoriteTeamToggle, leagueExtra
+  favoriteTeams = [], favoriteTeamGames = [], onFavoriteTeamToggle, leagueExtra, favoriteMode = "all", onFavoriteModeChange
 }: {
   appSlug: AppSlug | "bowl-challenge";
   currentUser: Pick<Profile,"id"|"username"|"display_name">;
@@ -60,6 +61,8 @@ export default function SettingsPanel({
   favoriteTeamGames?: Game[];
   onFavoriteTeamToggle?: (team: FavoriteTeam) => void;
   leagueExtra?: React.ReactNode;
+  favoriteMode?: FavoriteMode;
+  onFavoriteModeChange?: (mode: FavoriteMode) => void;
 }) {
   const [theme, setTheme] = useState<Theme>("light");
   const [newPassword, setNewPassword] = useState("");
@@ -155,7 +158,7 @@ export default function SettingsPanel({
       </div>
     </div>
 
-    {onFavoriteTeamToggle && <div className="settings-section"><h3>Favorites</h3><FavoriteTeamsSettings teams={favoriteTeams} games={favoriteTeamGames} onToggle={onFavoriteTeamToggle}/></div>}
+    {onFavoriteTeamToggle && <div className="settings-section"><h3>Favorites</h3>{onFavoriteModeChange && appSlug !== "bowl-challenge" && <div className="settings-card settings-favorite-mode"><div className="settings-row-copy"><strong>Automatic Favorites</strong><span>Choose which games to star automatically.</span></div><MenuSelect value={favoriteMode} onChange={value => onFavoriteModeChange(value as FavoriteMode)} ariaLabel="Automatic favorites" sections={[{options:[{value:"all",label:"Picks & Side Bets"},{value:"picks",label:"Picks Only"},{value:"sidebets",label:"Side Bets Only"},{value:"teams",label:"Favorite Teams Only"}]}]} /></div>}<FavoriteTeamsSettings teams={favoriteTeams} games={favoriteTeamGames} onToggle={onFavoriteTeamToggle}/></div>}
     <div className="settings-section">
       <h3>Appearance</h3>
       <div className="settings-card settings-appearance-card">
