@@ -7,13 +7,17 @@ import type { Game } from "@/lib/types";
 
 export type FavoriteTeam = { key: string; name: string; league: string; logo?: string };
 const EVENT = "pickem-favorites-changed";
-const group = (league: string) => league === "CFB" || league === "CBB" ? "College" : league;
+const group = (league: string) => league;
+export function sportFavoriteTeam(team: FavoriteTeam, league = team.league): FavoriteTeam {
+ const base = team.key.startsWith(league + ":") ? team.key.slice(league.length + 1) : team.key;
+ return {...team, league, key: league + ":" + base};
+}
 function keyFor(league: string, name: string, logo?: string | null) {
  return logoKeyFromSource(logo) || group(league) + ":" + normalizeTeamNameKey(teamDisplayName(league === "College" ? "CBB" : league, name));
 }
 export function favoriteTeamForGame(game: Game, side: "home" | "away"): FavoriteTeam {
  const name = game[`${side}_team`], logo = game[`${side}_logo_url`] || undefined;
- return { key: keyFor(game.league, name, logo), league: group(game.league), name, logo };
+ return sportFavoriteTeam({ key: keyFor(game.league, name, logo), league: game.league, name, logo });
 }
 function read<T>(key: string): T[] {
  try { const value = JSON.parse(localStorage.getItem(key) || "[]"); return Array.isArray(value) ? value : []; } catch { return []; }
@@ -22,14 +26,17 @@ function write(key: string, value: unknown[]) {
  try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
  window.dispatchEvent(new Event(EVENT));
 }
-export function useFavorites(profileId?: string) {
+export function useFavorites(profileId?: string, scope = "regular") {
  const [games,setGames] = useState<string[]>([]);
  const [teams,setTeams] = useState<FavoriteTeam[]>([]);
- const gameKey = `pickem_favorite_games:${profileId}`, teamKey = `pickem_favorite_teams:${profileId}`;
+ const gameKey = `pickem_favorite_games:${profileId}${scope === "bowl" ? ":bowl" : ""}`, teamKey = `pickem_favorite_teams:${profileId}`;
  useEffect(() => {
   const refresh = () => {
    setGames(profileId ? read<string>(gameKey).filter(x => typeof x === "string") : []);
-   setTeams(profileId ? read<FavoriteTeam>(teamKey).filter(x => x && typeof x.key === "string" && typeof x.name === "string") : []);
+   const stored = profileId ? read<FavoriteTeam>(teamKey).filter(x => x && typeof x.key === "string" && typeof x.name === "string") : [];
+   // Old College favorites applied to both sports. Keep both until the user removes one.
+   const migrated = stored.flatMap(t => t.league === "College" ? [sportFavoriteTeam(t,"CFB"),sportFavoriteTeam(t,"CBB")] : [sportFavoriteTeam(t)]);
+   setTeams([...new Map(migrated.map(t=>[t.key,t])).values()]);
   };
   refresh(); window.addEventListener(EVENT, refresh); window.addEventListener("storage", refresh);
   return () => { window.removeEventListener(EVENT, refresh); window.removeEventListener("storage", refresh); };
@@ -37,7 +44,7 @@ export function useFavorites(profileId?: string) {
  function teamFavorite(game: Game) {
   return (["home","away"] as const).some(side => {
    const entry = favoriteTeamForGame(game,side);
-   return teams.some(t => t.key === entry.key || (t.league === entry.league && normalizeTeamNameKey(teamDisplayName(t.league === "College" ? "CBB" : t.league,t.name)) === normalizeTeamNameKey(teamDisplayName(game.league,entry.name))));
+   return teams.some(t => t.league === entry.league && (t.key === entry.key || ( normalizeTeamNameKey(teamDisplayName(t.league === "College" ? "CBB" : t.league,t.name)) === normalizeTeamNameKey(teamDisplayName(game.league,entry.name)))));
   });
  }
  function isFavorite(game: Game, picked = false) {

@@ -127,7 +127,7 @@ export default function LeagueSwitcher({ activeSlug, selectedSlug, onSelect }: {
   return <div className="settings-section settings-league-switcher">
     <h3>My Leagues</h3>
     <div className="settings-card">
-      <div className="settings-row-heading"><div className="settings-leading-icon"><Layers3 size={17} /></div><div className="settings-row-copy"><strong>Switch League</strong><span>Tap to switch. Star to set your opening league.</span></div></div>
+      <div className="settings-row-heading"><div className="settings-leading-icon"><Layers3 size={17} /></div><div className="settings-row-copy"><strong>Switch League</strong><span>Tap to switch. Star the league you want to see when you open the app.</span></div></div>
       {[...(leagues || [])].sort((a,b) => ["shaw-family","other-family","friends","friends-basketball","bowl-challenge"].indexOf(a.slug) - ["shaw-family","other-family","friends","friends-basketball","bowl-challenge"].indexOf(b.slug)).map((league) => <div className="settings-league-preference-row" key={league.slug}>
         <button type="button" onClick={() => selectLeague(league)} aria-pressed={league.slug === selectedSlug} className={`settings-league-link ${league.slug === selectedSlug ? "active" : ""}`}>
           <span className={`settings-league-sport-mark ${league.sport.toLowerCase()}`} aria-hidden="true"><Image src={league.sport === "Basketball" ? "/league-basketball-orange.png" : "/league-football-brown.png"} alt="" width={22} height={22} unoptimized /></span><strong>{league.name}</strong>{league.slug === selectedSlug ? <><small>Selected</small><Check size={16} /></> : <ChevronRight size={17} />}

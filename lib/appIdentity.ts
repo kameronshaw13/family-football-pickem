@@ -6,7 +6,7 @@ export const APP_IDENTITY_CONFIG: Record<PickemAppSlug, {
   loginPath: string;
   workerScope: string;
 }> = {
-  "bowl-challenge": { name: "Bowl Challenge", homePath: "/bowl-challenge", loginPath: "/bowl-challenge/login", workerScope: "/bowl-challenge" },
+  "bowl-challenge": { name: "Just Cover Bowl Challenge", homePath: "/bowl-challenge", loginPath: "/bowl-challenge/login", workerScope: "/bowl-challenge" },
   "shaw-family": {
     name: "Shaw Family Pick'em",
     homePath: "/",

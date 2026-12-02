@@ -3,11 +3,10 @@ import {useCallback,useEffect,useMemo,useRef,useState} from "react";
 import { ChevronDown, Lock, ScrollText, Star, X } from "lucide-react";
 import {useRouter,useSearchParams} from "next/navigation";
 import HeaderLeaguePicker from "@/components/HeaderLeaguePicker";
-import LeagueSwitcher from "@/components/LeagueSwitcher";
+import SettingsPanel from "@/components/SettingsPanel";
 import PrimaryBottomNav from "@/components/PrimaryBottomNav";
 import {AppChrome} from "@/components/PersistentAppChrome";
 import BoardDaySelector from "@/components/BoardDaySelector";
-import FavoriteTeamsSettings from "@/components/FavoriteTeamsSettings";
 import { useFavorites } from "@/lib/favorites";
 import BoardLeagueSection from "@/components/BoardLeagueSection";
 import MatchupCardFrame from "@/components/MatchupCardFrame";
@@ -31,7 +30,7 @@ type BowlGame=Game&{bowl:{phase:Phase;label:string|null;away_spread:number|null;
 type BowlPick={id:string;profile_id:string;game_id:string;market:"spread"|"moneyline"|"total";
  side:"away"|"home"|"over"|"under";selected_line:number;spread_at_pick:number;potential_points:number;
  result:string;earned_points:number;graded_at:string|null;locked_at?:string|null;updated_at?:string};
-type Board={profileId:string;league:string;games:BowlGame[];picks:BowlPick[];
+type Board={profileId:string;profile?:{id:string;username:string;display_name:string};league:string;games:BowlGame[];picks:BowlPick[];
  standings:Array<{id:string;name:string;rank:number;total:number;tiebreak:number|null;predictedTotal:number|null}>;myTiebreak:number|null};
 type Tab="picks"|"card"|"standings"|"settings";
 type Choice = Pick<BowlPick, "market" | "side" | "selected_line" | "spread_at_pick" | "potential_points"> & { label: string };
@@ -168,7 +167,7 @@ export default function BowlChallengeApp(){
  const fromUrl=params.get("view") as Tab|null;
  const [tab,setTab]=useState<Tab>(fromUrl&&TABS.includes(fromUrl)?fromUrl:"picks");
  const [board,setBoard]=useState<Board|null>(null);
- const favorites = useFavorites(board?.profileId);
+ const favorites = useFavorites(board?.profileId,"bowl");
  const [saveError,setError]=useState(""),[savingTiebreak,setSavingTiebreak]=useState(false);
  const [day, setDay] = useState("");
  const [editingPick, setEditingPick] = useState<Set<string>>(() => new Set());
@@ -220,8 +219,7 @@ export default function BowlChallengeApp(){
   setPendingPicks(previous => ({ ...previous, [game.id]: optimistic }));
   try {
    const { pick } = await post({ action: "save", gameId: game.id, market, side }) as { pick?: BowlPick };
-   if (!pick) { await refresh(); favorites.autoStar(game); return; }
-   favorites.autoStar(game);
+   if (!pick) { await refresh(); return; }
    pickRevision.current += 1;
    setBoard(previous => previous && {
     ...previous,
@@ -288,14 +286,14 @@ export default function BowlChallengeApp(){
  const today = gameDayKey(new Date().toISOString());
  const selectedDay = days.includes(day) ? day : days.find(d => d >= today) || days[days.length - 1] || "";
  const dayGames = games.filter(game => gameDayKey(game.commence_time) === selectedDay);
- const favoriteGames = games.filter(game => favorites.isFavorite(game,myByGame.has(game.id)));
- const renderGame = (game: BowlGame, showDate: boolean) => <BowlMatchup key={game.id} game={game} pick={myByGame.get(game.id)} saving={Boolean(pendingPicks[game.id]) || editingPick.has(game.id)} showDate={showDate} favorite={favorites.isFavorite(game,myByGame.has(game.id))} favoriteLocked={favorites.teamFavorite(game)} onFavorite={() => favorites.toggleGame(game,myByGame.has(game.id))} onPreview={() => setPreview(game)} onChoice={choice => void savePick(game,choice)} />;
+ const favoriteGames = dayGames.filter(game => favorites.isFavorite(game));
+ const renderGame = (game: BowlGame, showDate: boolean) => <BowlMatchup key={game.id} game={game} pick={myByGame.get(game.id)} saving={Boolean(pendingPicks[game.id]) || editingPick.has(game.id)} showDate={showDate} favorite={favorites.isFavorite(game)} favoriteLocked={favorites.teamFavorite(game)} onFavorite={() => favorites.toggleGame(game)} onPreview={() => setPreview(game)} onChoice={choice => void savePick(game,choice)} />;
  const visiblePhases = PHASES.map(phase => ({
   ...phase, games: dayGames.filter(game => game.bowl.phase === phase.id),
  })).filter(phase => phase.games.length > 0);
  const header=<header className="scoreboard-header bowl-scoreboard-header"><div className="scoreboard-main">
     <HeaderLeaguePicker activeSlug="bowl-challenge" currentTab={tab as LeagueTab} onSelect={onLeagueSelect}/>
-    <div className="header-actions"><div className="header-slate">Bowl Challenge</div></div>
+    <div className="header-actions"><div className="header-slate"><span className="bowl-header-label">Bowl Challenge</span></div></div>
   </div></header>;
  const nav=<PrimaryBottomNav activeTab={tab} counts={{}} onSelect={selectTab}/>;
  return <div className="app-shell bowl-app">
@@ -354,30 +352,13 @@ export default function BowlChallengeApp(){
        </div>
       </div>
      </section>}
-     {board && tab === "settings" && <section className="panel settings-panel">
-      <div className="section-title settings-page-title"><div><h2>Settings</h2><p>Bowl Challenge</p></div></div>
-      <LeagueSwitcher activeSlug="bowl-challenge" selectedSlug="bowl-challenge" onSelect={onLeagueSelect} />
-      <div className="settings-section"><h3>Favorites</h3><FavoriteTeamsSettings teams={favorites.teams} games={games} onToggle={favorites.toggleTeam}/></div>
-      <div className="settings-section">
-       <h3>League</h3>
-       <details className="settings-card settings-detail">
-        <summary><span className="settings-leading-icon"><ScrollText size={17} /></span><span className="settings-row-copy"><strong>League Rules</strong><span>Bowl Challenge · Picks, scoring and locks.</span></span><ChevronDown className="settings-detail-chevron" size={17} /></summary>
-        <div className="settings-detail-body settings-rules-list">
-         {ruleSections("bowl-challenge").map(section => <details className="settings-rule-item" key={section.title}>
-          <summary>{section.title}<ChevronDown size={14} /></summary>
-          <ul>{section.items.map(item => <li key={item}><NumericText text={item} /></li>)}</ul>
-         </details>)}
-        </div>
-       </details>
-       <details className="settings-card settings-detail">
+     {board && tab === "settings" && <SettingsPanel appSlug="bowl-challenge" currentUser={board.profile || {id:board.profileId,username:"",display_name:board.standings.find(p=>p.id===board.profileId)?.name || "Player"}} leagueName="Just Cover Bowl Challenge" rules={ruleSections("bowl-challenge")} rulesLoading={false} loginPath="/bowl-challenge/login" onCountsChanged={()=>{}} hideAcceptedBets={false} onHideAcceptedBetsChange={()=>{}} selectedLeagueSlug="bowl-challenge" onLeagueSelect={onLeagueSelect} favoriteTeams={favorites.teams} favoriteTeamGames={games} onFavoriteTeamToggle={favorites.toggleTeam} leagueExtra={<details className="settings-card settings-detail">
         <summary><span className="settings-leading-icon"><ScrollText size={17} /></span><span className="settings-row-copy"><strong>National Championship Tiebreaker</strong></span><ChevronDown className="settings-detail-chevron" size={17} /></summary>
         <div className="settings-detail-body bowl-tiebreak-body"><label htmlFor="bowl-tiebreak">Predicted combined final score</label>
          <div className="bowl-tiebreak"><input id="bowl-tiebreak" className="input" type="number" min="0" max="250" value={tiebreak} onChange={e => setTiebreak(e.target.value)} />
           <button type="button" className="btn" disabled={savingTiebreak || tiebreak === ""} onClick={() => void saveTiebreak()}>Save</button></div>
         </div>
-       </details>
-      </div>
-     </section>}
+       </details>} />}
    </main>
    {preview&&(Date.now()>=new Date(preview.commence_time).getTime()?
      <GameTracker game={preview} appSlug="friends" onClose={()=>setPreview(null)}/>:

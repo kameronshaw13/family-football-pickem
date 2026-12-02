@@ -1234,9 +1234,8 @@ export default function PickemApp({ appSlug = "shaw-family" }: { appSlug?: AppSl
   // Continue to recognize existing stored ESPN / database favorites as well.
   const pickedGame = (game: Game) => cardPicks.some(p => p.game_id === game.id);
   const isFavoriteGame = (game: Game) => favorites.isFavorite(game, pickedGame(game));
-  // Favorites stay visible for this week even when the date selector moves,
-  // including after a fresh app launch. Other sections remain day-specific.
-  const favoriteDayGames = viewedGames.filter(isFavoriteGame)
+  // Favorites are scoped to the selected calendar day, just like the board.
+  const favoriteDayGames = viewedGames.filter(game => gameDayKey(game.commence_time) === selectedDayKey && isFavoriteGame(game))
     .filter(game => appSlug === "friends-basketball" ? game.league === "CBB" || game.league === "NBA" : game.league === "CFB" || game.league === "NFL")
     .sort((a, b) => gameBoardOrder(a) - gameBoardOrder(b) || gameKickoffMs(a) - gameKickoffMs(b));
   // Favorites are an extra view of games, never a move out of their league.

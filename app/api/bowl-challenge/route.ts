@@ -56,7 +56,7 @@ export async function GET(req:NextRequest) {
        predictedTotal:player.id===profile.id||actualTotal!=null?tie?.predicted_combined_score??null:null};
    }).sort((a:any,b:any)=>b.total-a.total ||
      (a.tiebreak??Infinity)-(b.tiebreak??Infinity)||a.name.localeCompare(b.name));
-   return NextResponse.json({ok:true,profileId:profile.id,league:group.name,games,picks:visible,
+   return NextResponse.json({ok:true,profileId:profile.id,profile:{id:profile.id,username:profile.username,display_name:profile.display_name},league:"Just Cover Bowl Challenge",games,picks:visible,
      standings:standings.map((row:any,index:number)=>({...row,rank:index+1})),
      myTiebreak:tiebreakers?.find((t:any)=>t.profile_id===profile.id)?.predicted_combined_score??null},
      {headers});

@@ -16,7 +16,7 @@ const LEAGUE_NAMES: Record<PickemAppSlug, string> = {
   friends: "Just Cover Football",
   "friends-basketball": "Just Cover Basketball",
   "other-family": "Caleb’s Family Football",
-  "bowl-challenge": "Bowl Challenge"
+  "bowl-challenge": "Just Cover Bowl Challenge"
 };
 
 export function leagueNameForSlug(slug: PickemAppSlug): string {

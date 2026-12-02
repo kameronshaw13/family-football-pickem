@@ -43,10 +43,10 @@ export default function SettingsPanel({
   onHideAcceptedBetsChange,
   selectedLeagueSlug,
   onLeagueSelect,
-  favoriteTeams = [], favoriteTeamGames = [], onFavoriteTeamToggle
+  favoriteTeams = [], favoriteTeamGames = [], onFavoriteTeamToggle, leagueExtra
 }: {
-  appSlug: AppSlug;
-  currentUser: Profile;
+  appSlug: AppSlug | "bowl-challenge";
+  currentUser: Pick<Profile,"id"|"username"|"display_name">;
   leagueName?: string;
   rules: RuleSection[];
   rulesLoading: boolean;
@@ -59,6 +59,7 @@ export default function SettingsPanel({
   favoriteTeams?: FavoriteTeam[];
   favoriteTeamGames?: Game[];
   onFavoriteTeamToggle?: (team: FavoriteTeam) => void;
+  leagueExtra?: React.ReactNode;
 }) {
   const [theme, setTheme] = useState<Theme>("light");
   const [newPassword, setNewPassword] = useState("");
@@ -144,13 +145,13 @@ export default function SettingsPanel({
       <div className="settings-card settings-profile-card">
         <div className="settings-leading-icon"><UserRound size={17} /></div>
         <div className="settings-row-copy"><strong>{currentUser.display_name}</strong></div>
-        <button
+        {appSlug !== "bowl-challenge" && <button
           type="button"
           className="settings-row-action player-profile-link"
           data-player-profile-name={currentUser.display_name}
         >
           View Profile <ChevronRight size={15} />
-        </button>
+        </button>}
       </div>
     </div>
 
@@ -165,19 +166,19 @@ export default function SettingsPanel({
       </div>
     </div>
 
-    <div className="settings-section">
+    {appSlug !== "bowl-challenge" && <div className="settings-section">
       <h3>Notifications</h3>
       <div className="settings-card settings-notification-card">
         <PushNotificationControls compactRow appSlug={appSlug} onCountsChanged={onCountsChanged} />
       </div>
-    </div>
+    </div>}
 
     <div className="settings-section">
       <h3>League</h3>
       <details className="settings-card settings-detail">
         <summary>
           <span className="settings-leading-icon"><ScrollText size={17} /></span>
-          <span className="settings-row-copy"><strong>League Rules</strong><span>{leagueName || "Current league"} · Picks, scoring, locks and side bets.</span></span>
+          <span className="settings-row-copy"><strong>League Rules</strong><span>{leagueName || "Current league"} · {appSlug === "bowl-challenge" ? "Picks, scoring and locks." : "Picks, scoring, locks and side bets."}</span></span>
           <ChevronDown className="settings-detail-chevron" size={17} />
         </summary>
         <div className="settings-detail-body settings-rules-list">
@@ -188,6 +189,7 @@ export default function SettingsPanel({
           </details>)}
         </div>
       </details>
+      {leagueExtra}
     </div>
 
     <div className="settings-section settings-account-section">
@@ -213,8 +215,7 @@ export default function SettingsPanel({
         <span className="settings-row-copy"><strong>Sign Out</strong><span>Sign out on this device.</span></span>
         <ChevronRight size={17} />
       </button>
-      {String(currentUser.username || "").trim().toLowerCase() === "kameron" && <button type="button" className={`settings-hide-bet-history${hideAcceptedBets ? " active" : ""}`} aria-label="Hide my side bets" aria-pressed={hideAcceptedBets} onClick={() => onHideAcceptedBetsChange(!hideAcceptedBets)}>
-        <span>Hide my side bets</span>
+      {appSlug !== "bowl-challenge" && String(currentUser.username || "").trim().toLowerCase() === "kameron" && <button type="button" className={`settings-hide-bet-history${hideAcceptedBets ? " active" : ""}`} aria-label="Hide my side bets" aria-pressed={hideAcceptedBets} onClick={() => onHideAcceptedBetsChange(!hideAcceptedBets)}>
         <strong>{hideAcceptedBets ? "On" : "Off"}</strong>
       </button>}
 

@@ -17,3 +17,9 @@
 
 .bowl-app .bowl-pick-points { display:inline-grid; grid-auto-flow:column; grid-template-columns:4px max-content; align-items:center; column-gap:5px; margin-left:5px; line-height:inherit; }
 .bowl-app .bowl-points-dot { display:block; width:4px; height:4px; border-radius:50%; background:var(--ink); align-self:center; }
+
+.bowl-app .bowl-pick-points { color:var(--blue-dark); }
+.bowl-app .bowl-points-dot { transform:translateY(1.5px); background:var(--ink); }
+.bowl-app .panel > .section-tabs.bowl-board-title { display:grid; grid-template-columns:1fr; place-items:center; text-align:center; min-height:44px; }
+.bowl-app .bowl-board-title h1 { font-size:16px; line-height:1.25; margin:0; }
+.bowl-app .bowl-header-label { font-family:var(--font-display); font-size:13px; font-weight:800; white-space:nowrap; }

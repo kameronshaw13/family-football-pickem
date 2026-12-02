@@ -7,7 +7,7 @@ import { getDivisionOneLogoDirectory, type CollegeLogoDirectoryEntry } from "@/l
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-type TeamRow = CollegeLogoDirectoryEntry | { league: "NBA" | "NFL"; name: string; logo: string; key: string };
+type TeamRow = CollegeLogoDirectoryEntry | { league: "NBA" | "NFL" | "CFB" | "CBB"; name: string; logo: string; key: string };
 
 export async function GET(req: NextRequest) {
   const auth = await getProfileFromRequest(req);
@@ -36,6 +36,21 @@ export async function GET(req: NextRequest) {
     if ((data || []).length < 1000) break;
   }
 
+  if (req.nextUrl.searchParams.get("favorites") === "1") {
+    // Use the existing verified football schedule as the football directory; do not
+    // show basketball-only colleges as CFB teams.
+    for (let page = 0; page < 20; page++) {
+      const {data,error} = await supabase.from("games").select("home_team,away_team,home_logo_url,away_logo_url").eq("league","CFB").order("id").range(page*1000,page*1000+999);
+      if(error) break;
+      for(const game of data || []) for(const side of ["home","away"] as const) {
+        const name = String(game[`${side}_team`] || "").trim();
+        const logo = String(game[`${side}_logo_url`] || "");
+        const key = logoKeyFromSource(logo);
+        if(name && key && logo && !teams.has("CFB:"+key)) teams.set("CFB:"+key,{league:"CFB",name,logo,key});
+      }
+      if((data || []).length < 1000) break;
+    }
+  }
   let collegeAvailable = true;
   try {
     for (const team of await getDivisionOneLogoDirectory()) teams.set("College:" + team.key, team);

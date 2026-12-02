@@ -1098,3 +1098,13 @@ button.bowl-market-cell:enabled:active { background: var(--hover); }
 .card-panel .featured-required-section .game-card + .game-card { border-top:0; }
 .card-panel .featured-required-section .game-card .game-head { border-top:0; }
 .card-panel .featured-required-section .game-card:last-child { border-bottom:0; }
+
+.favorite-teams-settings.settings-detail { overflow:visible; }
+.favorite-team-selected { border-bottom:0; }
+.favorite-team-selected .favorite-team-option:last-child { border-bottom:var(--ui-divider-row); }
+.favorite-team-filters { border-top:0; grid-template-columns:minmax(0,1fr) 104px; align-items:center; }
+.favorite-team-filters .custom-select { min-width:0; }
+.favorite-team-filters .custom-select-menu { z-index:20; }
+.favorite-team-sport { margin-left:7px; font-size:10px; font-weight:700; color:var(--muted); }
+.card-panel .featured-vote-entry { border-top:var(--ui-divider-row); border-bottom:var(--ui-divider-row); }
+.card-panel .featured-vote-entry + .card-progress { border-top:0; }
