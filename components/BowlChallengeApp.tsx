@@ -1,6 +1,6 @@
 "use client";
 import {useCallback,useEffect,useMemo,useRef,useState} from "react";
-import { Lock, X } from "lucide-react";
+import { ChevronDown, Lock, ScrollText, X } from "lucide-react";
 import {useRouter,useSearchParams} from "next/navigation";
 import HeaderLeaguePicker from "@/components/HeaderLeaguePicker";
 import LeagueSwitcher from "@/components/LeagueSwitcher";
@@ -10,8 +10,9 @@ import BoardDaySelector from "@/components/BoardDaySelector";
 import BoardLeagueSection from "@/components/BoardLeagueSection";
 import MatchupCardFrame from "@/components/MatchupCardFrame";
 import PickCardRow from "@/components/PickCardRow";
+import { hasPickScoreBug, PickScoreBug } from "@/components/PickemPickViews";
 import NumericText from "@/components/NumericText";
-import { BoardTeamIdentity, LivePeriodText, LockedPickIndicator, MatchupLogoPair, ResponsiveTeamName, ResponsiveText, TeamLogo, abbreviatedTeamName, displayTeamName, dt, logoForTeam, matchupSeparator, timeText } from "@/components/PickemPresentationShared";
+import { BoardTeamIdentity, LivePeriodText, LockedPickIndicator, MatchupLogoPair, ResponsiveTeamName, ResponsiveText, TeamLogo, abbreviatedTeamName, cardGameStateText, displayTeamName, logoForTeam, matchupSeparator, timeText } from "@/components/PickemPresentationShared";
 import { matchupDateFormatter } from "@/lib/displayDates";
 import { gameDayKey, isFinalGame } from "@/lib/gameBoardStatus";
 import MatchupPreview from "@/components/MatchupPreview";
@@ -120,13 +121,14 @@ function BowlMatchup({ game, pick, saving, showDate, onChoice, onPreview }: {
  </MatchupCardFrame>;
 }
 
-function BowlCardPick({ game, pick, saving, onLock, onRemove, onPreview }: {
+function BowlCardPick({ game, pick, saving, onLock, onRemove, onPreview, readOnly = false }: {
  game: BowlGame;
  pick: BowlPick;
  saving: boolean;
  onLock: () => void;
  onRemove: () => void;
  onPreview: () => void;
+ readOnly?: boolean;
 }) {
  const team = pick.side === "away" ? game.away_team : game.home_team;
  const total = pick.market === "total";
@@ -134,7 +136,7 @@ function BowlCardPick({ game, pick, saving, onLock, onRemove, onPreview }: {
  const final = isFinalGame(game);
  const matchup = (compact: boolean) => {
   const name = compact ? abbreviatedTeamName : displayTeamName;
-  return `${name(game, game.away_team)}${matchupSeparator(game)}${name(game, game.home_team)} · ${final ? "Final" : locked ? "Live" : dt(game.commence_time)}`;
+  return `${name(game, game.away_team)}${matchupSeparator(game)}${name(game, game.home_team)} · ${hasPickScoreBug(game) ? final ? "Final" : "Live" : cardGameStateText(game, locked || Boolean(pick.locked_at))}`;
  };
  const market = pick.market === "moneyline" ? "ML" : total ? String(pick.selected_line) : formatLine(pick.selected_line);
  const pending = pick.result === "pending";
@@ -144,14 +146,14 @@ function BowlCardPick({ game, pick, saving, onLock, onRemove, onPreview }: {
   logo={total ? <MatchupLogoPair game={game} /> : <TeamLogo url={logoForTeam(game, team)} name={team} />}
   title={total ? <span className="pick-title-team">{pick.side === "over" ? "Over" : "Under"}</span>
    : <ResponsiveTeamName game={game} team={team} className="pick-title-team" />}
-  market={<><NumericText text={market} /><span className="confidence-card-chip bowl-pick-points" aria-label={`${pending ? "Potential" : "Earned"} ${points} points`}>
+  market={<><NumericText text={market} /><span className="bowl-pick-points" aria-label={`${pending ? "Potential" : "Earned"} ${points} points`}>
    <span className="ui-separator-dot" aria-hidden="true">·</span><NumericText text={`${points} pts`} />
   </span></>}
   meta={<ResponsiveText full={matchup(false)} compact={matchup(true)} wrapOnSmall />}
   actions={<>
-   {result && <span className={`badge pick-result-${pick.result}`}>{result}</span>}
-   {locked ? <button type="button" className="pick-score-bug-button" onClick={onPreview}><span className="pick-score-bug-placeholder">GameTracker</span></button>
-    : pick.locked_at ? <LockedPickIndicator /> : <>
+   {hasPickScoreBug(game) ? <button type="button" className="pick-score-bug-button" aria-label="Open GameTracker" onClick={onPreview}><PickScoreBug game={game} pick={{ selected_team: team, pick_type: pick.market === "moneyline" ? "underdog" : "regular", result: pick.result === "win" || pick.result === "loss" || pick.result === "push" ? pick.result : "pending" }} spread={total ? null : pick.selected_line} neutralMarket={total} /></button>
+    : result ? <span className={`badge pick-result-${pick.result}`}>{result}</span>
+    : pick.locked_at || locked ? <LockedPickIndicator /> : readOnly ? null : <>
      <button type="button" className="manual-pick-lock" disabled={saving} aria-label={`Lock ${pickLabel(game, pick)}`} onClick={onLock}>
       <span>Lock</span><Lock size={13} aria-hidden="true" />
      </button>
@@ -171,7 +173,6 @@ export default function BowlChallengeApp(){
  const [editingPick, setEditingPick] = useState<Set<string>>(() => new Set());
  const [loadError, setLoadError] = useState("");
  const error = saveError || loadError;
- const [expanded,setExpanded]=useState<string|null>(null);
  const [preview,setPreview]=useState<BowlGame|null>(null);
  const [tiebreak,setTiebreak]=useState("");
  const [pendingPicks, setPendingPicks] = useState<Record<string, BowlPick>>({});
@@ -295,8 +296,7 @@ export default function BowlChallengeApp(){
  const nav=<PrimaryBottomNav activeTab={tab} counts={{}} onSelect={selectTab}/>;
  return <div className="app-shell bowl-app">
    <AppChrome header={header} nav={nav}/>
-   <main className={tab === "picks" || tab === "card" ? "container" : "bowl-main"}>
-     {(tab === "standings" || tab === "settings") && <div className="bowl-heading"><h1>{tab === "standings" ? "Standings" : "Bowl Challenge"}</h1></div>}
+   <main className="container">
      {tab !== "picks" && error && <div className="error-card" role="alert">{error}</div>}
      {tab !== "picks" && !board && !error && <div className="bowl-empty">Loading postseason games…</div>}
      {tab === "picks" && <section className="panel picks-panel board-view">
@@ -330,8 +330,8 @@ export default function BowlChallengeApp(){
       <div className="section-tabs bowl-board-title"><h1>My Card</h1></div>
       {board && <div className="pick-section">
        <h3>Picks</h3>
-       {myByGame.size === 0 && <p className="muted card-empty-picks">No selections yet. Choose a game on the Pick Board.</p>}
-       {games.map(game => {
+       {myByGame.size === 0 && <p className="muted card-empty-picks">None yet.</p>}
+       {[...games].sort((a, b) => Date.parse(a.commence_time) - Date.parse(b.commence_time)).map(game => {
         const pick = myByGame.get(game.id);
         return pick && <BowlCardPick key={game.id} game={game} pick={pick} onPreview={() => setPreview(game)}
          saving={Boolean(pendingPicks[game.id]) || editingPick.has(game.id)}
@@ -339,26 +339,46 @@ export default function BowlChallengeApp(){
        })}
       </div>}
      </section>}
-     {board&&tab==="standings"&&<section className="bowl-section"><h2>Cumulative Standings</h2>
-       {board.standings.map(player=><div className="bowl-standing" key={player.id}>
-         <button onClick={()=>setExpanded(value=>value===player.id?null:player.id)} aria-expanded={expanded===player.id}>
-           <span>{player.rank}. {player.name}</span><b>{player.total.toFixed(2)} pts</b></button>
-         {expanded===player.id&&<div className="bowl-standing-history">{board.picks.filter(p=>p.profile_id===player.id).map(p=>{
-           const game=games.find(g=>g.id===p.game_id);if(!game)return null;
-           return <div key={p.id}><strong>{game.away_team} at {game.home_team}</strong>
-             <span>{pickLabel(game,p)} · {p.result} · {Number(p.earned_points).toFixed(2)} pts</span></div>})}
-           {board.picks.filter(p=>p.profile_id===player.id).length===0&&<p>No visible picks yet. Picks unlock at kickoff.</p>}
-         </div>}</div>)}
-       <p className="bowl-footnote">Ties are decided by the closest predicted national championship combined score.</p>
+     {board && tab === "standings" && <section className="panel standings-panel">
+      <div className="section-tabs bowl-board-title"><h1>Standings</h1></div>
+      <div className="subsection bank-section bank-week-section">
+       <div className="standings-heading-row"><h2>Cumulative Standings</h2></div>
+       <div className="bank-week-results bowl-standings">
+        <div className="bank-results-labels"><span>Player</span><span>Points</span><span aria-hidden="true" /></div>
+        {board.standings.map(player => <details className="bank-player-result" key={player.id}>
+         <summary><strong className="bank-result-player">{player.rank}. {player.name}</strong><span className="bank-result-record"><NumericText text={Number(player.total).toFixed(2)} /></span><ChevronDown size={16} /></summary>
+         {board.picks.filter(p => p.profile_id === player.id).length === 0 && <p className="muted">No picks yet.</p>}
+         {[...games].sort((a, b) => Date.parse(a.commence_time) - Date.parse(b.commence_time)).map(game => {
+          const pick = player.id === board.profileId ? myByGame.get(game.id) : board.picks.find(p => p.profile_id === player.id && p.game_id === game.id);
+          return pick && <BowlCardPick key={game.id} game={game} pick={pick} saving={false} readOnly onPreview={() => setPreview(game)} onLock={() => {}} onRemove={() => {}} />;
+         })}
+        </details>)}
+       </div>
+      </div>
      </section>}
-     {board&&tab==="settings"&&<section className="bowl-section"><h2>My Leagues</h2><LeagueSwitcher activeSlug="bowl-challenge" selectedSlug="bowl-challenge" onSelect={onLeagueSelect}/><h2>Rules & Settings</h2>
-       {ruleSections("bowl-challenge").map(section=><div className="bowl-rule" key={section.title}><h3>{section.title}</h3>
-         {section.items.map(item=><p key={item}>{item}</p>)}</div>)}
-       <div className="bowl-rule"><h3>National Championship Tiebreaker</h3><label htmlFor="bowl-tiebreak">Predicted combined final score</label>
-         <div className="bowl-tiebreak"><input id="bowl-tiebreak" type="number" min="0" max="250"
-           value={tiebreak} onChange={e=>setTiebreak(e.target.value)}/>
-           <button disabled={savingTiebreak||tiebreak===""} onClick={()=>void saveTiebreak()}>Save</button></div>
-       </div></section>}
+     {board && tab === "settings" && <section className="panel settings-panel">
+      <div className="section-title settings-page-title"><div><h2>Settings</h2><p>Bowl Challenge</p></div></div>
+      <LeagueSwitcher activeSlug="bowl-challenge" selectedSlug="bowl-challenge" onSelect={onLeagueSelect} />
+      <div className="settings-section">
+       <h3>League</h3>
+       <details className="settings-card settings-detail">
+        <summary><span className="settings-leading-icon"><ScrollText size={17} /></span><span className="settings-row-copy"><strong>League Rules</strong><span>Bowl Challenge · Picks, scoring and locks.</span></span><ChevronDown className="settings-detail-chevron" size={17} /></summary>
+        <div className="settings-detail-body settings-rules-list">
+         {ruleSections("bowl-challenge").map(section => <details className="settings-rule-item" key={section.title}>
+          <summary>{section.title}<ChevronDown size={14} /></summary>
+          <ul>{section.items.map(item => <li key={item}><NumericText text={item} /></li>)}</ul>
+         </details>)}
+        </div>
+       </details>
+       <details className="settings-card settings-detail">
+        <summary><span className="settings-leading-icon"><ScrollText size={17} /></span><span className="settings-row-copy"><strong>National Championship Tiebreaker</strong></span><ChevronDown className="settings-detail-chevron" size={17} /></summary>
+        <div className="settings-detail-body bowl-tiebreak-body"><label htmlFor="bowl-tiebreak">Predicted combined final score</label>
+         <div className="bowl-tiebreak"><input id="bowl-tiebreak" className="input" type="number" min="0" max="250" value={tiebreak} onChange={e => setTiebreak(e.target.value)} />
+          <button type="button" className="btn" disabled={savingTiebreak || tiebreak === ""} onClick={() => void saveTiebreak()}>Save</button></div>
+        </div>
+       </details>
+      </div>
+     </section>}
    </main>
    {preview&&(Date.now()>=new Date(preview.commence_time).getTime()?
      <GameTracker game={preview} appSlug="friends" onClose={()=>setPreview(null)}/>:

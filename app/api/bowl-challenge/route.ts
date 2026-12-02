@@ -40,9 +40,8 @@ export async function GET(req:NextRequest) {
      supabase.from("bowl_challenge_tiebreakers").select("*").eq("group_id",group.id)
    ]);
    if(picksError||membersError||tieError) throw new Error(picksError?.message||membersError?.message||tieError?.message);
-   const visible=(picks||[]).filter((pick:any)=>
-      pick.profile_id===profile.id ||
-      (games.some(game=>game.id===pick.game_id && new Date(game.commence_time).getTime()<=Date.now())));
+   // All picks are visible to authenticated Bowl Challenge members as soon as they are saved.
+   const visible=picks||[];
    const players=(members||[]).map((m:any)=>Array.isArray(m.profile)?m.profile[0]:m.profile).filter(Boolean);
    const completeChampionship=games.find(game=>game.bowl?.phase==="cfp" &&
      /national championship/i.test(String(game.bowl?.label||"")) &&

@@ -241,21 +241,21 @@ export function hasPickScoreBug(game: Game | null | undefined) {
   return !isPostponedGame(game) && (isFinalGame(game) || game.live_state === "in" || new Date(game.commence_time).getTime() <= Date.now());
 }
 
-export function PickScoreBug({ game, pick, spread }: { game: Game; pick: Pick; spread: number | null }) {
+export function PickScoreBug({ game, pick, spread, neutralMarket = false }: { game: Game; pick: { result: Pick["result"]; pick_type: Pick["pick_type"]; selected_team: string }; spread: number | null; neutralMarket?: boolean }) {
   const final = isFinalGame(game);
   const awayScore = game.final_away_score ?? game.live_away_score;
   const homeScore = game.final_home_score ?? game.live_home_score;
   if (awayScore == null || homeScore == null) return <span className="pick-score-bug-placeholder">GameTracker</span>;
 
   let outcome: GameOutcome | null = pick.result !== "pending" ? pick.result : null;
-  if (final && outcome == null) {
+  if (final && outcome == null && !neutralMarket) {
     outcome = pick.pick_type === "underdog"
       ? gradeUnderdogOutright(pick.selected_team, game.home_team, game.away_team, homeScore, awayScore)
       : spread == null ? null : gradeAgainstSpread(pick.selected_team, game.home_team, game.away_team, homeScore, awayScore, spread);
   }
 
   const teamOutcomeClass = (team: string) => {
-    if (!final || !outcome || outcome === "push") return "";
+    if (neutralMarket || !final || !outcome || outcome === "push") return "";
     const teamOutcome = team === pick.selected_team ? outcome : outcome === "win" ? "loss" : "win";
     return ` outcome-${teamOutcome}`;
   };
