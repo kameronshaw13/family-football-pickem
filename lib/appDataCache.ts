@@ -41,7 +41,7 @@ export type AppDataCacheEntry = {
   cachedAt: number;
   payload: AppData;
 };
-export const APP_DATA_CACHE_PREFIX = "pickem_app_data_v2";
+export const APP_DATA_CACHE_PREFIX = "pickem_app_data_v3";
 export const APP_DATA_CACHE_MAX_AGE = 15 * 60 * 1000;
 export function appDataCacheKey(appSlug: AppSlug, week: number | null) {
   return `${APP_DATA_CACHE_PREFIX}:${appSlug}:${week == null ? "default" : week}`;
