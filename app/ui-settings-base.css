@@ -427,3 +427,8 @@ html[data-theme="dark"] .score-bug-team.outcome-loss .team-logo {
 .settings-favorite-mode .custom-select { min-width:0; }
 .settings-favorite-mode .custom-select-menu { z-index:30; }
 .settings-favorite-mode .settings-row-copy span { white-space:normal; }
+
+.settings-panel .settings-favorite-mode { grid-template-columns:1fr; gap:8px; }
+.settings-favorite-options { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+.settings-favorite-options > button { min-height:34px; padding:4px 2px; border:var(--ui-divider-row); border-radius:var(--ui-radius-control); background:var(--panel); color:var(--muted); font:inherit; font-size:12px; font-weight:700; cursor:pointer; }
+.settings-favorite-options > button.active { background:var(--blue-soft); color:var(--blue-dark); border-color:var(--blue); }
