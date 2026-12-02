@@ -1,6 +1,7 @@
 "use client";
 
 import CbbConferenceSelect from "@/components/CbbConferenceSelect";
+import { useFavorites } from "@/lib/favorites";
 import BasketballFeatured, {loadFeatured,type FeaturedData} from "@/components/BasketballFeatured";
 import { buildTestWeek } from "@/lib/demoWeekFixture";
 import { pickCardSignature, completeSeasonStandings } from "@/lib/standingsDisplay";
@@ -57,7 +58,7 @@ import { normalizeVerifiedMarketSpread } from "@/lib/marketSpread";
 import { retainBasketballSpread } from "@/lib/gameDataIntegrity";
 import { canRefreshSpread, getCurrentPickWeek } from "@/lib/lockRules";
 import { navigationNotificationCounts } from "@/lib/notificationPresentation";
-import { boardCalendar, boardGameOrder, boardLeagueGroups as groupBoardGames, favoriteGameKey, legacyFavoriteGameKey } from "@/lib/boardCalendar";
+import { boardCalendar, boardGameOrder, boardLeagueGroups as groupBoardGames } from "@/lib/boardCalendar";
 import { filterBoardGames } from "@/lib/boardGameFiltering";
 import { acceptedSideBetExposure, bankLeaderboardTotals, weeklyBankAmounts } from "@/lib/bankPresentation";
 import { canApplySideBetSnapshot, reconcileSideBetSnapshot, sideBetRequestWithVisibleScores } from "@/lib/sideBetRefreshState";
@@ -213,9 +214,9 @@ export default function PickemApp({ appSlug = "shaw-family" }: { appSlug?: AppSl
   const [cbbConferences, setCbbConferences] = useState<CbbConferenceMap | null>(null);
   const [cbbConferenceError, setCbbConferenceError] = useState(false);
   const [boardDaySelection, setBoardDaySelection] = useState<{ scope: string; day: string } | null>(null);
-  const [favoriteGames, setFavoriteGames] = useState<string[]>([]);
   const [dogValueFilter, setDogValueFilter] = useState<DogValueFilter>("ALL");
   const [data, setData] = useState<AppData | null>(null);
+  const favorites = useFavorites(data?.currentUser?.id);
   const [featured,setFeatured]=useState<FeaturedData|null>(null);
   const refreshFeatured=useCallback(()=>{if(appSlug==="friends-basketball")void loadFeatured().then(setFeatured).catch(()=>{});},[appSlug]);
   useEffect(()=>{refreshFeatured();const timer=setInterval(refreshFeatured,60000);return()=>clearInterval(timer);},[refreshFeatured]);
@@ -246,15 +247,6 @@ export default function PickemApp({ appSlug = "shaw-family" }: { appSlug?: AppSl
     return () => controller.abort();
   }, [appSlug, sessionValidated]);
 
-  // Favorites are cosmetic and scoped to the current signed-in profile.
-  useEffect(() => {
-    const userId = data?.currentUser?.id;
-    if (!userId) { setFavoriteGames([]); return; }
-    try {
-      const saved = JSON.parse(window.localStorage.getItem(`pickem_favorite_games:${userId}`) || "[]");
-      setFavoriteGames(Array.isArray(saved) ? saved.filter((id): id is string => typeof id === "string") : []);
-    } catch { setFavoriteGames([]); }
-  }, [data?.currentUser?.id]);
   const lastAppOpenSentAtRef = useRef(0);
   const [message, setMessage] = useState("");
   const [showSavedDataNotice, setShowSavedDataNotice] = useState(false);
@@ -1240,10 +1232,8 @@ export default function PickemApp({ appSlug = "shaw-family" }: { appSlug?: AppSl
 
   // The matchup identity survives rescheduling and regenerated internal game IDs.
   // Continue to recognize existing stored ESPN / database favorites as well.
-  const favoriteKey = favoriteGameKey;
-  const legacyFavoriteKey = legacyFavoriteGameKey;
-  const favoriteSet = new Set(favoriteGames);
-  const isFavoriteGame = (game: Game) => favoriteSet.has(favoriteKey(game)) || favoriteSet.has(legacyFavoriteKey(game));
+  const pickedGame = (game: Game) => cardPicks.some(p => p.game_id === game.id);
+  const isFavoriteGame = (game: Game) => favorites.isFavorite(game, pickedGame(game));
   // Favorites stay visible for this week even when the date selector moves,
   // including after a fresh app launch. Other sections remain day-specific.
   const favoriteDayGames = viewedGames.filter(isFavoriteGame)
@@ -1254,21 +1244,11 @@ export default function PickemApp({ appSlug = "shaw-family" }: { appSlug?: AppSl
   // Keep CBB/NBA and CFB/NFL visibly separate on the selected day.
   // The league heading for each group can collapse its games independently.
   const boardLeagueGroups = groupBoardGames(otherDayGames, appSlug === "friends-basketball", clock);
-  const toggleFavoriteGame = (game: Game) => {
-    const key = favoriteKey(game);
-    setFavoriteGames(existing => {
-      const legacy = legacyFavoriteKey(game);
-      const alreadySaved = existing.includes(key) || existing.includes(legacy);
-      const next = alreadySaved ? existing.filter(id => id !== key && id !== legacy) : [...existing, key];
-      try { window.localStorage.setItem(`pickem_favorite_games:${currentUser.id}`, JSON.stringify(next)); }
-      catch { /* Favorites remain available for this session. */ }
-      return next;
-    });
-  };
+  const toggleFavoriteGame = (game: Game) => favorites.toggleGame(game,pickedGame(game));
   const renderBoardGame = (game: Game) => <GameCard key={game.id} game={game} picks={cardPicks}
     statusFilter={boardStatusForGame(game, clock, weekIsOpen)} leagueFilter={leagueFilter} weekIsOpen={weekIsOpen} now={clock}
     pointsMode={pointsMode} modelStars={cfbModelEdges[game.id]?.stars || 0}
-    favorite={isFavoriteGame(game)} onFavorite={toggleFavoriteGame}
+    favorite={isFavoriteGame(game)} favoriteLocked={favorites.teamFavorite(game)} onFavorite={toggleFavoriteGame}
     addPick={addPick} openPreview={setMatchupPreviewGame} />;
 
   function addPick(game: Game, team: string, pickType: PickType) {
@@ -1329,6 +1309,7 @@ export default function PickemApp({ appSlug = "shaw-family" }: { appSlug?: AppSl
     if (counts.cfb > rule.regularTotal - rule.nflMinimum) return notify(`This week requires ${rule.nflMinimum} NFL regular pick${rule.nflMinimum === 1 ? "" : "s"}.`, "error");
     if (counts.nfl > rule.regularTotal - rule.cfbMinimum) return notify(`This week requires ${rule.cfbMinimum} CFB regular pick${rule.cfbMinimum === 1 ? "" : "s"}.`, "error");
     stageCard(nextCard);
+    if (!previewActive) favorites.autoStar(game);
   }
 
   function removePick(pick: Pick) {
@@ -1710,6 +1691,9 @@ export default function PickemApp({ appSlug = "shaw-family" }: { appSlug?: AppSl
         onHideAcceptedBetsChange={changeHideAcceptedBets}
         selectedLeagueSlug={selectedLeague?.slug || appSlug}
         onLeagueSelect={handleLeagueSelect}
+        favoriteTeams={favorites.teams}
+        favoriteTeamGames={viewedGames}
+        onFavoriteTeamToggle={favorites.toggleTeam}
       /></div>
     </main>
     {currentPreviewGame && (isBasketballLeague(currentPreviewGame.league)

@@ -14,3 +14,6 @@
 .bowl-tiebreak { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
 .bowl-tiebreak input { max-width: 110px; }
 .bowl-tiebreak button { min-height: 38px; }
+
+.bowl-app .bowl-pick-points { display:inline-grid; grid-auto-flow:column; grid-template-columns:4px max-content; align-items:center; column-gap:5px; margin-left:5px; line-height:inherit; }
+.bowl-app .bowl-points-dot { display:block; width:4px; height:4px; border-radius:50%; background:var(--ink); align-self:center; }

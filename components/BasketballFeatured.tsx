@@ -9,9 +9,9 @@ import GameDetailClose from "@/components/GameDetailClose";
 import MatchupCardFrame from "@/components/MatchupCardFrame";
 import BasketballMatchupPreview from "@/components/BasketballMatchupPreview";
 import NumericText from "@/components/NumericText";
-import { BoardTeamIdentity, matchupSeparator, timeText } from "@/components/PickemPresentationShared";
+import { BoardTeamIdentity, LivePeriodText, matchupSeparator, timeText } from "@/components/PickemPresentationShared";
 import { formatOrdinalDate, matchupDateFormatter } from "@/lib/displayDates";
-import { gameDayKey } from "@/lib/gameBoardStatus";
+import { gameDayKey, isFinalGame } from "@/lib/gameBoardStatus";
 import CbbConferenceSelect from "@/components/CbbConferenceSelect";
 import type { Game, Pick as SavedPick } from "@/lib/types";
 import { normalizeSpreadForSelectedTeam, spreadText } from "@/lib/spreads";
@@ -33,9 +33,11 @@ function featuredGameDate(iso: string) {
  return `${day} at ${timeText(iso)}`;
 }
 function FeaturedGameHeader({ game, onPreview }: { game: Game; onPreview: () => void }) {
+ const final = isFinalGame(game);
+ const live = !final && (game.live_state === "in" || Date.now() >= Date.parse(game.commence_time));
  return <div className="game-head compact-game-head">
-  <div className="game-time-group"><span className="game-time"><NumericText text={featuredGameDate(game.commence_time)} /></span>{game.neutral_site && <span className="game-neutral-site">Neutral</span>}</div>
-  <div className="matchup-preview-actions"><button type="button" className="matchup-preview-trigger game-tracker-trigger" onClick={onPreview}><span>Matchup Preview</span></button></div>
+  <div className="game-time-group">{final ? <span className="game-final-status">Final</span> : live ? <span className="game-live-status"><LivePeriodText game={game}/></span> : <span className="game-time"><NumericText text={featuredGameDate(game.commence_time)} /></span>}{game.neutral_site && <span className="game-neutral-site">Neutral</span>}</div>
+  <div className="matchup-preview-actions"><button type="button" className="matchup-preview-trigger game-tracker-trigger" onClick={onPreview}><span>{final || live ? "GameTracker" : "Matchup Preview"}</span></button></div>
  </div>;
 }
 function matchupName(game: Candidate) {
@@ -142,6 +144,8 @@ export default function BasketballFeatured({ data, week, picks, games, onPick, o
   finally { setBusy(false); }
  }
  if (!data) return null;
+ const requiredGames = data.requiredGames.map(stored => games.find(g => g.id === stored.id) || stored);
+ const showRequired = data.week === week && requiredGames.length > 0 && !requiredGames.every(isFinalGame);
  return <>
   {data.ballots.map(entry => {
    const count = (drafts[entry.week] ?? entry.votes).length;
@@ -151,11 +155,10 @@ export default function BasketballFeatured({ data, week, picks, games, onPick, o
     <span className="featured-vote-count"><NumericText text={`${count}/2`} /><ChevronRight size={17} aria-hidden="true" /></span>
    </button>;
   })}
-  {data.week === week && data.requiredGames.length > 0 && <section className="pick-section picks-panel featured-required-section" aria-label="Required Games of the Week picks">
+  {showRequired && <section className="pick-section picks-panel featured-required-section" aria-label="Required Games of the Week picks">
    <h3>Games of the Week · Required Picks</h3>
    <div className="game-list">
-    {data.requiredGames.map(stored => {
-     const game = games.find(g => g.id === stored.id) || stored;
+    {requiredGames.map(game => {
      const pick = picks.find(p => p.game_id === game.id);
      const locked = Date.now() >= new Date(game.commence_time).getTime() || pick?.status === "locked";
      return <MatchupCardFrame key={game.id} className="featured-required-game">

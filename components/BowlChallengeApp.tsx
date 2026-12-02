@@ -1,12 +1,14 @@
 "use client";
 import {useCallback,useEffect,useMemo,useRef,useState} from "react";
-import { ChevronDown, Lock, ScrollText, X } from "lucide-react";
+import { ChevronDown, Lock, ScrollText, Star, X } from "lucide-react";
 import {useRouter,useSearchParams} from "next/navigation";
 import HeaderLeaguePicker from "@/components/HeaderLeaguePicker";
 import LeagueSwitcher from "@/components/LeagueSwitcher";
 import PrimaryBottomNav from "@/components/PrimaryBottomNav";
 import {AppChrome} from "@/components/PersistentAppChrome";
 import BoardDaySelector from "@/components/BoardDaySelector";
+import FavoriteTeamsSettings from "@/components/FavoriteTeamsSettings";
+import { useFavorites } from "@/lib/favorites";
 import BoardLeagueSection from "@/components/BoardLeagueSection";
 import MatchupCardFrame from "@/components/MatchupCardFrame";
 import PickCardRow from "@/components/PickCardRow";
@@ -37,13 +39,7 @@ const TABS:Tab[]=["picks","card","standings","settings"];
 const PHASES = [
  { id: "conference", name: "Conference Championships", tag: "CFB" },
  { id: "bowl", name: "Bowl Games", tag: "CFB" },
- { id: "cfp", name: "College Football Playoff · 2× Points", tag: "CFP" },
-] as const;
-const PHASE_FILTER = [
- { id: "all", name: "All Games" },
- { id: "bowl", name: "Bowl Games" },
- { id: "conference", name: "Conference Championships" },
- { id: "cfp", name: "Playoff Games" },
+ { id: "cfp", name: "Playoff Games", tag: "CFP" },
 ] as const;
 function formatLine(n:number){return n>0?"+"+n:String(n);}
 function bowlChoice(game: BowlGame, market: Choice["market"], side: Choice["side"], line: number): Choice {
@@ -60,13 +56,16 @@ function pickLabel(game:BowlGame,pick:BowlPick){
  const team=pick.side==="away"?game.away_team:game.home_team;
  return team+(pick.market==="moneyline"?" ML (spread "+formatLine(pick.spread_at_pick)+")":" "+formatLine(pick.selected_line));
 }
-function BowlMatchup({ game, pick, saving, showDate, onChoice, onPreview }: {
+function BowlMatchup({ game, pick, saving, showDate, onChoice, onPreview, favorite, favoriteLocked, onFavorite }: {
  game: BowlGame;
  pick?: BowlPick;
  saving: boolean;
  showDate: boolean;
  onChoice: (choice: Choice) => void;
  onPreview: () => void;
+ favorite: boolean;
+ favoriteLocked: boolean;
+ onFavorite: () => void;
 }) {
  const locked = Date.now() >= new Date(game.commence_time).getTime();
  const final = isFinalGame(game);
@@ -91,6 +90,7 @@ function BowlMatchup({ game, pick, saving, showDate, onChoice, onPreview }: {
      : <span className="game-time"><NumericText text={showDate ? matchupDateFormatter.format(new Date(game.commence_time)) : timeText(game.commence_time)} /></span>}
    </div>
    <div className="matchup-preview-actions">
+    <button type="button" className={`board-favorite-trigger${favorite ? " active" : ""}`} aria-label={favoriteLocked ? "Favorite team game" : favorite ? "Remove game from favorites" : "Add game to favorites"} aria-pressed={favorite} disabled={favoriteLocked} onClick={onFavorite}><Star size={18} strokeWidth={2} fill={favorite ? "#D4A72C" : "none"} aria-hidden="true"/></button>
     <button type="button" className="matchup-preview-trigger game-tracker-trigger" onClick={onPreview}>
      <span>{locked ? "GameTracker" : "Matchup Preview"}</span>
     </button>
@@ -147,7 +147,7 @@ function BowlCardPick({ game, pick, saving, onLock, onRemove, onPreview, readOnl
   title={total ? <span className="pick-title-team">{pick.side === "over" ? "Over" : "Under"}</span>
    : <ResponsiveTeamName game={game} team={team} className="pick-title-team" />}
   market={<><NumericText text={market} /><span className="bowl-pick-points" aria-label={`${pending ? "Potential" : "Earned"} ${points} points`}>
-   <span className="ui-separator-dot" aria-hidden="true">·</span><NumericText text={`${points} pts`} />
+   <span className="bowl-points-dot" aria-hidden="true" /><NumericText text={`${points} pts`} />
   </span></>}
   meta={<ResponsiveText full={matchup(false)} compact={matchup(true)} wrapOnSmall />}
   actions={<>
@@ -168,8 +168,9 @@ export default function BowlChallengeApp(){
  const fromUrl=params.get("view") as Tab|null;
  const [tab,setTab]=useState<Tab>(fromUrl&&TABS.includes(fromUrl)?fromUrl:"picks");
  const [board,setBoard]=useState<Board|null>(null);
- const [saveError,setError]=useState(""),[savingTiebreak,setSavingTiebreak]=useState(false),[filter,setFilter]=useState<Phase|"all">("all");
- const [day, setDay] = useState("ALL");
+ const favorites = useFavorites(board?.profileId);
+ const [saveError,setError]=useState(""),[savingTiebreak,setSavingTiebreak]=useState(false);
+ const [day, setDay] = useState("");
  const [editingPick, setEditingPick] = useState<Set<string>>(() => new Set());
  const [loadError, setLoadError] = useState("");
  const error = saveError || loadError;
@@ -219,7 +220,8 @@ export default function BowlChallengeApp(){
   setPendingPicks(previous => ({ ...previous, [game.id]: optimistic }));
   try {
    const { pick } = await post({ action: "save", gameId: game.id, market, side }) as { pick?: BowlPick };
-   if (!pick) { await refresh(); return; }
+   if (!pick) { await refresh(); favorites.autoStar(game); return; }
+   favorites.autoStar(game);
    pickRevision.current += 1;
    setBoard(previous => previous && {
     ...previous,
@@ -282,10 +284,12 @@ export default function BowlChallengeApp(){
   return byGame;
  }, [board, pendingPicks]);
  const games = board?.games ?? [];
- const roundGames = filter === "all" ? games : games.filter(game => game.bowl.phase === filter);
- const days = [...new Set(roundGames.map(game => gameDayKey(game.commence_time)))].sort();
- const selectedDay = days.includes(day) ? day : "ALL";
- const dayGames = selectedDay === "ALL" ? roundGames : roundGames.filter(game => gameDayKey(game.commence_time) === selectedDay);
+ const days = [...new Set(games.map(game => gameDayKey(game.commence_time)))].sort();
+ const today = gameDayKey(new Date().toISOString());
+ const selectedDay = days.includes(day) ? day : days.find(d => d >= today) || days[days.length - 1] || "";
+ const dayGames = games.filter(game => gameDayKey(game.commence_time) === selectedDay);
+ const favoriteGames = games.filter(game => favorites.isFavorite(game,myByGame.has(game.id)));
+ const renderGame = (game: BowlGame, showDate: boolean) => <BowlMatchup key={game.id} game={game} pick={myByGame.get(game.id)} saving={Boolean(pendingPicks[game.id]) || editingPick.has(game.id)} showDate={showDate} favorite={favorites.isFavorite(game,myByGame.has(game.id))} favoriteLocked={favorites.teamFavorite(game)} onFavorite={() => favorites.toggleGame(game,myByGame.has(game.id))} onPreview={() => setPreview(game)} onChoice={choice => void savePick(game,choice)} />;
  const visiblePhases = PHASES.map(phase => ({
   ...phase, games: dayGames.filter(game => game.bowl.phase === phase.id),
  })).filter(phase => phase.games.length > 0);
@@ -307,20 +311,15 @@ export default function BowlChallengeApp(){
       {!board && !error && <div className="empty-state board-empty-state" role="status">Loading postseason games…</div>}
       {board && <>
        <div className="picks-top-controls board-sticky-controls">
-        <div className="board-day-selector bowl-phase-tabs" role="tablist" aria-label="Filter postseason games by round">
-         {PHASE_FILTER.map(phase => <button type="button" key={phase.id} role="tab" aria-selected={filter === phase.id}
-          className={filter === phase.id ? "active" : ""} onClick={() => { setFilter(phase.id); setDay("ALL"); }}><span>{phase.name}</span></button>)}
-        </div>
-        <BoardDaySelector days={days} value={selectedDay} today={gameDayKey(new Date().toISOString())} onChange={setDay} includeAll />
+        <BoardDaySelector days={days} value={selectedDay} today={today} onChange={setDay} />
        </div>
        <div className="pick-board-content-surface">
-        {visiblePhases.length === 0 ? <div className="empty-state board-empty-state bowl-board-empty">
+        {visiblePhases.length === 0 && favoriteGames.length === 0 ? <div className="empty-state board-empty-state bowl-board-empty">
          Games will appear when the official matchups are scheduled.
         </div> : <div className="game-days board-league-days">
+         {favoriteGames.length > 0 && <BoardLeagueSection league="Favorites" label="Favorites" favorite>{favoriteGames.map(game => renderGame(game,true))}</BoardLeagueSection>}
          {visiblePhases.map(phase => <BoardLeagueSection key={phase.id} league={phase.tag} label={phase.name}>
-           {phase.games.map(game => <BowlMatchup key={game.id} game={game} pick={myByGame.get(game.id)} saving={Boolean(pendingPicks[game.id]) || editingPick.has(game.id)} showDate={selectedDay === "ALL"}
-            onPreview={() => setPreview(game)}
-            onChoice={choice => void savePick(game, choice)} />)}
+           {phase.games.map(game => renderGame(game,false))}
          </BoardLeagueSection>)}
         </div>}
        </div>
@@ -342,7 +341,6 @@ export default function BowlChallengeApp(){
      {board && tab === "standings" && <section className="panel standings-panel">
       <div className="section-tabs bowl-board-title"><h1>Standings</h1></div>
       <div className="subsection bank-section bank-week-section">
-       <div className="standings-heading-row"><h2>Cumulative Standings</h2></div>
        <div className="bank-week-results bowl-standings">
         <div className="bank-results-labels"><span>Player</span><span>Points</span><span aria-hidden="true" /></div>
         {board.standings.map(player => <details className="bank-player-result" key={player.id}>
@@ -359,6 +357,7 @@ export default function BowlChallengeApp(){
      {board && tab === "settings" && <section className="panel settings-panel">
       <div className="section-title settings-page-title"><div><h2>Settings</h2><p>Bowl Challenge</p></div></div>
       <LeagueSwitcher activeSlug="bowl-challenge" selectedSlug="bowl-challenge" onSelect={onLeagueSelect} />
+      <div className="settings-section"><h3>Favorites</h3><FavoriteTeamsSettings teams={favorites.teams} games={games} onToggle={favorites.toggleTeam}/></div>
       <div className="settings-section">
        <h3>League</h3>
        <details className="settings-card settings-detail">

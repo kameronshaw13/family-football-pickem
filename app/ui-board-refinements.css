@@ -1079,3 +1079,22 @@ button.bowl-market-cell:enabled:active { background: var(--hover); }
   padding: var(--space-2) var(--pick-content-inset);
   font-size: 11px;
 }
+
+/* Shared favorite team settings and featured matchup boundaries. */
+.favorite-teams-body { padding: 0; }
+.favorite-team-filters { display:grid; grid-template-columns:minmax(0,1fr) 100px; gap:8px; padding:8px var(--page-gutter); border-bottom:var(--ui-divider-row); }
+.favorite-team-options { max-height:320px; overflow:auto; }
+.favorite-team-option { display:flex; width:100%; min-height:40px; gap:8px; align-items:center; padding:6px var(--page-gutter); border:0; border-bottom:var(--ui-divider-row); color:var(--ink); background:var(--panel); font:inherit; text-align:left; }
+.favorite-team-option > span { flex:1; }
+.favorite-team-option > img { object-fit:contain; }
+.favorite-team-option > svg { flex:none; }
+.favorite-team-selected { border-bottom:var(--ui-divider-section); }
+.favorite-team-options > .muted, .favorite-teams-body > .muted { padding:8px var(--page-gutter); }
+.picks-panel .board-favorite-trigger:disabled { opacity:1; cursor:default; }
+.card-panel .featured-vote-entry { border:0; border-block:var(--ui-divider-section); box-shadow:none; margin-block:0; }
+.card-panel .featured-vote-entry + .featured-required-section > h3 { border-top:0; }
+.card-panel .featured-required-section .game-list { border-top:0; }
+.card-panel .featured-required-section .game-card { border-top:0; }
+.card-panel .featured-required-section .game-card + .game-card { border-top:0; }
+.card-panel .featured-required-section .game-card .game-head { border-top:0; }
+.card-panel .featured-required-section .game-card:last-child { border-bottom:0; }

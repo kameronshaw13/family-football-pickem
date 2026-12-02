@@ -2,7 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { ChevronDown, ChevronRight, KeyRound, LogOut, Moon, ScrollText, Sun, UserRound } from "lucide-react";
-import type { Profile } from "@/lib/types";
+import FavoriteTeamsSettings from "@/components/FavoriteTeamsSettings";
+import type { FavoriteTeam } from "@/lib/favorites";
+import type { Game, Profile } from "@/lib/types";
 import type { AppSlug } from "@/lib/rulePresentation";
 import type { PickemAppSlug } from "@/lib/authUsers";
 import NumericText from "@/components/NumericText";
@@ -41,7 +43,8 @@ export default function SettingsPanel({
   hideAcceptedBets,
   onHideAcceptedBetsChange,
   selectedLeagueSlug,
-  onLeagueSelect
+  onLeagueSelect,
+  favoriteTeams = [], favoriteTeamGames = [], onFavoriteTeamToggle
 }: {
   appSlug: AppSlug;
   currentUser: Profile;
@@ -54,6 +57,9 @@ export default function SettingsPanel({
   onHideAcceptedBetsChange: (hidden: boolean) => void;
   selectedLeagueSlug: PickemAppSlug;
   onLeagueSelect: (league: LeagueMembership) => void;
+  favoriteTeams?: FavoriteTeam[];
+  favoriteTeamGames?: Game[];
+  onFavoriteTeamToggle?: (team: FavoriteTeam) => void;
 }) {
   const [theme, setTheme] = useState<Theme>("light");
   const [newPassword, setNewPassword] = useState("");
@@ -149,6 +155,7 @@ export default function SettingsPanel({
       </div>
     </div>
 
+    {onFavoriteTeamToggle && <div className="settings-section"><h3>Favorites</h3><FavoriteTeamsSettings teams={favoriteTeams} games={favoriteTeamGames} onToggle={onFavoriteTeamToggle}/></div>}
     <div className="settings-section">
       <h3>Appearance</h3>
       <div className="settings-card settings-appearance-card">

@@ -69,7 +69,7 @@ import {
   TeamLogo,
 } from "@/components/PickemPresentationShared";
 
-export function GameCard({ game, picks, statusFilter, leagueFilter, weekIsOpen, now, pointsMode, modelStars = 0, favorite = false, onFavorite, addPick, openPreview }: { game: Game; picks: Pick[]; statusFilter: GameStatusFilter; leagueFilter: LeagueFilter; weekIsOpen: boolean; now: number; pointsMode: boolean; modelStars?: number; favorite?: boolean; onFavorite?: (game: Game) => void; addPick: (game: Game, team: string, pickType: PickType) => void; openPreview: (game: Game) => void }) {
+export function GameCard({ game, picks, statusFilter, leagueFilter, weekIsOpen, now, pointsMode, modelStars = 0, favorite = false, favoriteLocked = false, onFavorite, addPick, openPreview }: { game: Game; picks: Pick[]; statusFilter: GameStatusFilter; leagueFilter: LeagueFilter; weekIsOpen: boolean; now: number; pointsMode: boolean; modelStars?: number; favorite?: boolean; favoriteLocked?: boolean; onFavorite?: (game: Game) => void; addPick: (game: Game, team: string, pickType: PickType) => void; openPreview: (game: Game) => void }) {
   const closed = isClosed(game) || !weekIsOpen;
   const hasFinalScore = game.final_away_score != null && game.final_home_score != null;
   const hasLiveScore = game.live_state !== "pre" && game.live_away_score != null && game.live_home_score != null;
@@ -173,7 +173,7 @@ export function GameCard({ game, picks, statusFilter, leagueFilter, weekIsOpen, 
       <div className="game-time-group">{gameIsFinal ? <span className="game-final-status">Final</span> : isPostponedGame(game) ? <span className="game-final-status">{cardGameStateText(game, true)}</span> : gameIsLive ? <span className="game-live-status"><LivePeriodText game={game} /></span> : <span className="game-time"><NumericText text={timeText(game.commence_time)} /></span>}{game.neutral_site && <span className="game-neutral-site">Neutral</span>}</div>
       <div className={`matchup-preview-actions${gameIsLive && (game.league === "CBB" || game.league === "NBA") ? " basketball-tracker-right" : ""}`}>
         {!gameIsLive && modelStars > 0 && game.league === "CFB" && !gameIsFinal && <span className="board-model-stars" aria-label={`${modelStars} model edge star${modelStars === 1 ? "" : "s"}`}>{"★".repeat(modelStars)}</span>}
-        {onFavorite && <button type="button" className={`board-favorite-trigger${favorite ? " active" : ""}`} aria-label={favorite ? "Remove game from favorites" : "Add game to favorites"} aria-pressed={favorite} onClick={() => onFavorite(game)}><Star size={18} strokeWidth={2} fill={favorite ? "#D4A72C" : "none"} aria-hidden="true" /></button>}
+        {onFavorite && <button type="button" className={`board-favorite-trigger${favorite ? " active" : ""}`} aria-label={favoriteLocked ? "Favorite team game" : favorite ? "Remove game from favorites" : "Add game to favorites"} disabled={favoriteLocked} aria-pressed={favorite} onClick={() => onFavorite(game)}><Star size={18} strokeWidth={2} fill={favorite ? "#D4A72C" : "none"} aria-hidden="true" /></button>}
         <button type="button" className="matchup-preview-trigger game-tracker-trigger" onClick={() => openPreview(game)}><span>{gameIsLive || gameIsFinal ? "GameTracker" : "Matchup Preview"}</span></button>
       </div>
       {gameIsLive && liveSituation && <div className="game-live-situation"><LiveSituationText game={game} /></div>}
