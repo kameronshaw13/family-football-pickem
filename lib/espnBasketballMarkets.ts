@@ -1,7 +1,7 @@
 import type { Game, SideBetMarketQuote } from "./types";
 import { fetchEspnSchedule, type EspnScheduleGame } from "./espnSchedule.ts";
 import { alignSpreadFavoriteWithMoneyline, normalizeVerifiedMarketSpread } from "./marketSpread.ts";
-import { normalizeTeamNameKey } from "./teamNames.ts";
+import { normalizeTeamNameKey, teamDisplayName } from "./teamNames.ts";
 
 function finite(value: unknown) {
   if (value == null || value === "") return null;
@@ -20,8 +20,15 @@ function marketTeamOrder(game: Game, event: BasketballOddsEvent, row: any) {
   const savedAway = key(game.away_team);
   const eventHome = key(event.homeTeam.displayName);
   const eventAway = key(event.awayTeam.displayName);
-  const direct = savedHome === eventHome && savedAway === eventAway;
-  const swapped = savedHome === eventAway && savedAway === eventHome;
+  let direct = savedHome === eventHome && savedAway === eventAway;
+  let swapped = savedHome === eventAway && savedAway === eventHome;
+  if (!direct && !swapped) {
+    const schoolKey = (name: string) => key(teamDisplayName(game.league, name));
+    const home = schoolKey(game.home_team), away = schoolKey(game.away_team);
+    const eventHomeSchool = schoolKey(event.homeTeam.displayName), eventAwaySchool = schoolKey(event.awayTeam.displayName);
+    direct = home !== away && home === eventHomeSchool && away === eventAwaySchool;
+    swapped = home !== away && home === eventAwaySchool && away === eventHomeSchool;
+  }
   if (direct === swapped) return null;
 
   // The market can carry its own side assignments. Match those team IDs
@@ -46,7 +53,7 @@ export function espnDraftKingsBasketballQuote(game: Game, event: BasketballOddsE
   const rawAway = finite(row.pointSpread?.away?.close?.line);
   const rawHome = finite(row.pointSpread?.home?.close?.line);
   const magnitude = finite(row.spread);
-  const providerAwayPoint = rawAway ?? (magnitude != null && row.awayTeamOdds?.favorite != null ? Math.abs(magnitude) * (row.awayTeamOdds.favorite ? -1 : 1) : null);
+  const providerAwayPoint = rawAway ?? (rawHome != null ? -rawHome : magnitude != null && row.awayTeamOdds?.favorite != null ? Math.abs(magnitude) * (row.awayTeamOdds.favorite ? -1 : 1) : magnitude != null && row.homeTeamOdds?.favorite != null ? Math.abs(magnitude) * (row.homeTeamOdds.favorite ? 1 : -1) : null);
   const providerHomePoint = rawHome ?? (providerAwayPoint != null ? -providerAwayPoint : null);
   const [awayPoint, homePoint] = swapped ? [providerHomePoint, providerAwayPoint] : [providerAwayPoint, providerHomePoint];
   const away = swapped ? "home" : "away";

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Check, ChevronRight, Layers3, Star } from "lucide-react";
@@ -43,22 +43,16 @@ export default function LeagueSwitcher({ activeSlug, selectedSlug, onSelect }: {
 }) {
   const router = useRouter();
   const [leagues, setLeagues] = useState<LeagueMembership[] | null>(() => readLeaguesCache());
-  const [defaultSlug, setDefaultSlug] = useState<PickemAppSlug | null>(null);
+  const [defaultSlug, setDefaultSlug] = useState<PickemAppSlug | null>(() => preferredLeagueAmong(profileId(), readLeaguesCache() || []));
+  const preferenceRevision = useRef(0);
   const [savingDefault, setSavingDefault] = useState(false);
   const [defaultSaveError, setDefaultSaveError] = useState("");
-
-  useEffect(() => {
-    const list = leagues || [];
-    if (!list.length) return;
-    const fromProfile = preferredLeagueAmong(profileId(), list);
-    setDefaultSlug(fromProfile || list[0].slug);
-    if (fromProfile) savePreferredLeague(profileId(), fromProfile);
-  }, [leagues]);
 
   useEffect(() => {
     const token = getClientSessionToken();
     if (!token) return;
     const controller = new AbortController();
+    const requestRevision = preferenceRevision.current;
     fetch("/api/my-leagues", { headers: { Authorization: `Bearer ${token}` }, signal: controller.signal, cache: "no-store" })
       .then(async (response) => {
         if (!response.ok) return;
@@ -67,7 +61,7 @@ export default function LeagueSwitcher({ activeSlug, selectedSlug, onSelect }: {
           saveLeaguesCache(payload.leagues);
           const legacy = preferredLeagueAmong(profileId(), payload.leagues);
           const saved = (payload.savedDefaultLeague || legacy || payload.defaultLeague) as PickemAppSlug | undefined;
-          if (saved && payload.leagues.some((league: LeagueMembership) => league.slug === saved)) {
+          if (preferenceRevision.current === requestRevision && saved && payload.leagues.some((league: LeagueMembership) => league.slug === saved)) {
             savePreferredLeague(profileId(), saved);
             setDefaultSlug(saved);
             if (!payload.savedDefaultLeague && legacy) {
@@ -101,6 +95,7 @@ export default function LeagueSwitcher({ activeSlug, selectedSlug, onSelect }: {
     const token = getClientSessionToken();
     if (!token) return;
     const previousDefault = defaultSlug;
+    preferenceRevision.current += 1;
     setDefaultSlug(league.slug); // Immediate visual feedback, no network lag.
     setDefaultSaveError("");
     setSavingDefault(true);
@@ -133,7 +128,7 @@ export default function LeagueSwitcher({ activeSlug, selectedSlug, onSelect }: {
     <h3>My Leagues</h3>
     <div className="settings-card">
       <div className="settings-row-heading"><div className="settings-leading-icon"><Layers3 size={17} /></div><div className="settings-row-copy"><strong>Switch League</strong><span>Tap to switch. Star to set your opening league.</span></div></div>
-      {leagues?.map((league) => <div className="settings-league-preference-row" key={league.slug}>
+      {[...(leagues || [])].sort((a,b) => ["shaw-family","other-family","friends","friends-basketball","bowl-challenge"].indexOf(a.slug) - ["shaw-family","other-family","friends","friends-basketball","bowl-challenge"].indexOf(b.slug)).map((league) => <div className="settings-league-preference-row" key={league.slug}>
         <button type="button" onClick={() => selectLeague(league)} aria-pressed={league.slug === selectedSlug} className={`settings-league-link ${league.slug === selectedSlug ? "active" : ""}`}>
           <span className={`settings-league-sport-mark ${league.sport.toLowerCase()}`} aria-hidden="true"><Image src={league.sport === "Basketball" ? "/league-basketball-orange.png" : "/league-football-brown.png"} alt="" width={22} height={22} unoptimized /></span><strong>{league.name}</strong>{league.slug === selectedSlug ? <><small>Selected</small><Check size={16} /></> : <ChevronRight size={17} />}
         </button>

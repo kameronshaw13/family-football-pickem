@@ -47,3 +47,12 @@ test("rejects an event or quote with mismatched team identity", () => {
   const wrongMarket = { ...row, awayTeamOdds: { team: { id: "200" } } };
   assert.equal(espnDraftKingsBasketballQuote(game, { ...event, draftKingsOdds: wrongMarket }, now), null);
 });
+
+
+test("school-only Arkansas labels remain distinct from Arkansas State and recover home-only DraftKings lines", () => {
+ const arkansas = {...event.homeTeam, id:"8", displayName:"Arkansas Razorbacks"};
+ const arkansasState = {...event.awayTeam, id:"2032", displayName:"Arkansas State Red Wolves"};
+ const matchup = {...game, home_team:"Arkansas", away_team:"Arkansas State"};
+ const quote = espnDraftKingsBasketballQuote(matchup, {...event, homeTeam:arkansas, awayTeam:arkansasState, draftKingsOdds:{...row, homeTeamOdds:{team:{id:"8"},favorite:true}, awayTeamOdds:{team:{id:"2032"},favorite:false}, pointSpread:{home:{close:{line:"-9.5",odds:"-110"}}}, moneyline:undefined}}, now);
+ assert.equal(quote?.spread?.awayPoint,9.5);
+});

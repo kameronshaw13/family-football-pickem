@@ -706,7 +706,9 @@ export function gameConferences(game: Game) {
 export { sideBetSyncSignature, sideBetLedgerSignature } from "@/lib/sideBetRefreshState";
 
 export function logoForTeam(game: GameFields<"home_team" | "home_logo_url" | "away_logo_url">, team: string) {
-  return team === game.home_team ? game.home_logo_url : game.away_logo_url;
+  const logo = team === game.home_team ? game.home_logo_url : game.away_logo_url;
+  const knownId = /^(?:UCLA|UCLA Bruins)$/i.test(team) ? "26" : /^(?:Indiana|Indiana Hoosiers)$/i.test(team) ? "84" : null;
+  return knownId && logo && /\/teamlogos\/ncaa\//i.test(logo) ? logo.replace(/(\/ncaa\/(?:[^/?#]+\/)*)(\d+)(\.(?:png|svg|webp)(?:[?#].*)?)$/i, (_match,prefix,_old,suffix) => `${prefix}${knownId}${suffix}`) : logo;
 }
 export function sideBetAmountForUser(bet: SideBet, userId: string) {
   const riskValue = sideBetRiskForUser(bet, userId);

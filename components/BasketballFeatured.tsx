@@ -144,8 +144,8 @@ export default function BasketballFeatured({ data, week, picks, games, onPick, o
   finally { setBusy(false); }
  }
  if (!data) return null;
- const requiredGames = data.requiredGames.map(stored => games.find(g => g.id === stored.id) || stored);
- const showRequired = data.week === week && requiredGames.length > 0 && !requiredGames.every(isFinalGame);
+ const requiredGames = data.requiredGames.map(stored => games.find(g => g.id === stored.id) || stored).filter(game => !isFinalGame(game));
+ const showRequired = data.week === week && requiredGames.length > 0;
  return <>
   {data.ballots.map(entry => {
    const count = (drafts[entry.week] ?? entry.votes).length;

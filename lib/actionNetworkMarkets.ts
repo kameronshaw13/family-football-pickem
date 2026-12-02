@@ -2,6 +2,7 @@ import { fetchEspnBasketballMarkets } from "./espnBasketballMarkets";
 import { verifyBasketballPregameMarket } from "./basketballMarketVerification";
 import { actionV2MarketRows, type V2MarketGame } from "./actionNetworkV2";
 import { alignSpreadFavoriteWithMoneyline, normalizeVerifiedMarketSpread } from "./marketSpread";
+import { teamDisplayName, teamAbbreviatedName } from "./teamNames";
 import { isFreshMarketTimestamp } from "./marketFreshness.ts";
 import { officialNflWeek } from "@/lib/cfbMatchupData";
 import type { Game, SideBetMarketQuote, SideBetOfferPhase } from "@/lib/types";
@@ -101,13 +102,23 @@ function primaryTeamName(team: ActionTeam | undefined) {
   return team?.full_name || team?.display_name || team?.short_name || team?.name || team?.abbr || "";
 }
 
-function teamMatchScore(expected: string, candidates: string[]) {
+function teamMatchScore(expected: string, candidates: string[], league: Game["league"]) {
   const normalized = normalizeName(expected);
   if (!normalized) return 0;
   let best = 0;
+  const college = league === "CFB" || league === "CBB";
+  const schoolKey = (name: string) => normalizeName(teamDisplayName(league, name)).replace(/\bst\b/g, "state");
+  const school = college ? schoolKey(expected) : "";
+  const schoolAbbr = college ? normalizeName(teamAbbreviatedName(league, expected)) : "";
   const expectedTokens = new Set(normalized.split(" ").filter((token) => token.length > 2));
   for (const candidate of candidates) {
-    if (candidate === normalized) best = Math.max(best, 100);
+    if (candidate === normalized) best = Math.max(best, 120);
+    else if (college && school && schoolKey(candidate) === school) best = Math.max(best, 115);
+    else if (college && schoolAbbr.length >= 3 && candidate === schoolAbbr) best = Math.max(best, 105);
+    else if (college && school && (school.startsWith(candidate + " ") || candidate.startsWith(school + " "))) {
+      // Arkansas and Arkansas State (and other similar school names) are not aliases.
+      continue;
+    }
     else if (candidate.length >= 5 && (candidate.includes(normalized) || normalized.includes(candidate))) best = Math.max(best, 82);
     const tokens = new Set(candidate.split(" ").filter((token) => token.length > 2));
     let common = 0;
@@ -128,8 +139,8 @@ function actionTeams(game: ActionGame) {
 
 function actionMatchScore(game: Game, actionGame: ActionGame, swapped = false) {
   const teams = actionTeams(actionGame);
-  const homeScore = teamMatchScore(game.home_team, aliases(swapped ? teams.away : teams.home));
-  const awayScore = teamMatchScore(game.away_team, aliases(swapped ? teams.home : teams.away));
+  const homeScore = teamMatchScore(game.home_team, aliases(swapped ? teams.away : teams.home), game.league);
+  const awayScore = teamMatchScore(game.away_team, aliases(swapped ? teams.home : teams.away), game.league);
   if (homeScore < 45 || awayScore < 45) return 0;
 
   const expectedStart = new Date(game.commence_time).getTime();
@@ -321,6 +332,7 @@ export function quoteForGame(game: Game, actionGames: ActionGame[]): SideBetMark
   let matched: ActionGame | null = null;
   let bestScore = 0;
   let matchedSwapped = false;
+  let ambiguous = false;
   for (const actionGame of actionGames) {
     const directScore = actionMatchScore(game, actionGame);
     const swappedScore = actionMatchScore(game, actionGame, true);
@@ -329,9 +341,12 @@ export function quoteForGame(game: Game, actionGames: ActionGame[]): SideBetMark
       bestScore = score;
       matched = actionGame;
       matchedSwapped = swappedScore > directScore;
+      ambiguous = directScore === swappedScore;
+    } else if (score > 0 && score === bestScore && matched?.id !== actionGame.id) {
+      ambiguous = true;
     }
   }
-  if (!matched || bestScore < 90) return null;
+  if (!matched || ambiguous || bestScore < 90) return null;
 
   const phase: SideBetOfferPhase | null = matched.status === "scheduled"
     ? "pregame"

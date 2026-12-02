@@ -10,7 +10,7 @@ export function readPreferredLeague(profileId: string): PickemAppSlug | null {
   if (!profileId || typeof window === "undefined") return null;
   try {
     const saved = window.localStorage.getItem(KEY_PREFIX + profileId);
-    if (saved === "shaw-family" || saved === "other-family" || saved === "friends" || saved === "friends-basketball") return saved;
+    if (saved === "shaw-family" || saved === "other-family" || saved === "friends" || saved === "friends-basketball" || saved === "bowl-challenge") return saved;
   } catch { /* Optional storage. */ }
   return null;
 }

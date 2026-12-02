@@ -9,7 +9,6 @@ import type { AppSlug } from "@/lib/rulePresentation";
 import type { PickemAppSlug } from "@/lib/authUsers";
 import NumericText from "@/components/NumericText";
 import PushNotificationControls from "@/components/PushNotificationControls";
-import AppOpenActivity from "@/components/AppOpenActivity";
 import LeagueSwitcher from "@/components/LeagueSwitcher";
 import type { LeagueMembership } from "@/lib/leagueAccess";
 import { clearClientSession } from "@/lib/clientSession";
@@ -172,11 +171,6 @@ export default function SettingsPanel({
         <PushNotificationControls compactRow appSlug={appSlug} onCountsChanged={onCountsChanged} />
       </div>
     </div>
-
-    {String(currentUser.username).toLowerCase() === "kameron" && (appSlug === "friends" || appSlug === "shaw-family" || appSlug === "friends-basketball") && <div className="settings-section">
-      <h3>Private Activity</h3>
-      <AppOpenActivity />
-    </div>}
 
     <div className="settings-section">
       <h3>League</h3>
