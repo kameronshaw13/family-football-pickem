@@ -72,32 +72,39 @@ export async function syncBowlGames() {
     const {error:e}=await db().from("bowl_challenge_games").upsert(rows,{onConflict:"game_id",ignoreDuplicates:true});
     if(e) throw new Error(e.message);
   }
-  const upcoming = games.filter(g=>new Date(g.commence_time).getTime()>Date.now() && 
-    (byId.get(g.id)?.away_spread == null || byId.get(g.id)?.total == null));
+  const cutoff = (g:Game) => new Date(g.commence_time).getTime() - 60 * 60 * 1000;
+  const upcoming = games.filter(g=>Date.now()<cutoff(g) && !byId.get(g.id)?.frozen_at);
   if(upcoming.length) {
+    const quotedAt = new Date().toISOString();
     const quotes=await fetchActionNetworkMarkets(upcoming.slice(0,80));
     for(const quote of quotes) {
       if(quote.phase!=="pregame") continue;
       const game=games.find(g=>g.id===quote.gameId);
-      if(!game || Date.now()>=new Date(game.commence_time).getTime()) continue;
+      if(!game || Date.now()>=cutoff(game)) continue;
       const awayPoint=quote.spread && !quote.spread.suspended ? quote.spread.awayPoint : null;
       const total=quote.total && !quote.total.suspended ? quote.total.points : null;
       // Only accept two-sided, well-formed markets with consistent away/home orientation.
       const validSpread=awayPoint!=null && Number.isFinite(awayPoint) && quote.spread && Math.abs(quote.spread.homePoint+awayPoint)<0.001;
-      const existingRow=byId.get(game.id);
       const updates:Record<string,unknown>={};
-      if(validSpread && existingRow?.away_spread==null) updates.away_spread=awayPoint;
-      if(total!=null && Number.isFinite(total) && total>0 && existingRow?.total==null) updates.total=total;
+      if(validSpread && Math.abs(awayPoint!)<=99.5) updates.away_spread=awayPoint;
+      if(total!=null && Number.isFinite(total) && total>=0.5 && total<=199.5) updates.total=total;
       if(Object.keys(updates).length) {
         updates.quote_source="DraftKings";
-        updates.quoted_at=new Date().toISOString();
-        // Set-once values must not be overwritten by later market moves.
+        updates.quoted_at=quotedAt;
+        // Ignore stale overlapping requests; the database enforces the cutoff.
         const {error:e}=await db().from("bowl_challenge_games").update(updates)
           .eq("game_id",game.id)
-          .is("frozen_at",null);
-        if(e) throw new Error(e.message);
+          .is("frozen_at",null)
+          .or(`quoted_at.is.null,quoted_at.lt.${quotedAt}`);
+        if(e && !e.message.includes("Competition odds are frozen one hour before kickoff")) throw new Error(e.message);
       }
     }
+  }
+  for(const game of games.filter(g=>Date.now()>=cutoff(g) && !byId.get(g.id)?.frozen_at)) {
+    const {error:e}=await db().from("bowl_challenge_games")
+      .update({frozen_at:new Date(cutoff(game)).toISOString()})
+      .eq("game_id",game.id).is("frozen_at",null);
+    if(e) throw new Error(e.message);
   }
   const {data:rows,error:rowsError}=await db().from("bowl_challenge_games").select("*");
   if(rowsError) throw new Error(rowsError.message);

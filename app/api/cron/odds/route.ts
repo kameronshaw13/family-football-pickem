@@ -1,3 +1,4 @@
+import { BOWL_START, BOWL_END, syncBowlGames } from "@/lib/bowlChallengeData";
 import { recoverMissingClosingSpreads } from "@/lib/closingSpreadSync";
 import { refreshBasketballSlate } from "@/lib/basketballSync";
 import { createHash, timingSafeEqual } from "node:crypto";
@@ -120,8 +121,17 @@ export async function GET(req: NextRequest) {
       ? await refreshActionNetworkSpreads(supabase, futureGames, now)
       : { gamesUpdated: 0, dogAdjustments: { removed: 0, tierChanged: 0 } };
 
+    let bowlChallenge: { games: number } | { error: string } | null = null;
+    if (now >= new Date(BOWL_START) && now < new Date(BOWL_END)) {
+      try { bowlChallenge = { games: (await syncBowlGames()).length }; }
+      catch (error) {
+        bowlChallenge = { error: error instanceof Error ? error.message : String(error) };
+        console.error("[cron/odds] Bowl Challenge refresh failed", error);
+      }
+    }
     return NextResponse.json({
       ok: true,
+      bowlChallenge,
       provider: "DraftKings",
       scheduleSource: "ESPN (provider-verified fallback for TBD kickoff times)",
       marketFeed: "Action Network",
