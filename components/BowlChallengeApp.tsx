@@ -290,9 +290,13 @@ export default function BowlChallengeApp(){
  const dayGames = games.filter(game => gameDayKey(game.commence_time) === selectedDay);
  const favoriteGames = dayGames.filter(game => favorites.isFavorite(game));
  const renderGame = (game: BowlGame, showDate: boolean) => <BowlMatchup key={game.id} game={game} pick={myByGame.get(game.id)} saving={Boolean(pendingPicks[game.id]) || editingPick.has(game.id)} showDate={showDate} favorite={favorites.isFavorite(game)} favoriteLocked={favorites.teamFavorite(game)} onFavorite={() => favorites.toggleGame(game)} onPreview={() => setPreview(game)} onChoice={choice => void savePick(game,choice)} />;
- const visiblePhases = PHASES.map(phase => ({
-  ...phase, games: dayGames.filter(game => game.bowl.phase === phase.id),
- })).filter(phase => phase.games.length > 0);
+ const isArmyNavy = (game: BowlGame) => game.bowl.label === "Army-Navy Game";
+ const visiblePhases = [
+  ...PHASES.map(phase => ({
+   ...phase, games: dayGames.filter(game => game.bowl.phase === phase.id && !isArmyNavy(game)),
+  })),
+  { id: "army-navy", name: "Army-Navy Game", tag: "CFB", games: dayGames.filter(isArmyNavy) },
+ ].filter(phase => phase.games.length > 0);
  const header=<header className="scoreboard-header bowl-scoreboard-header"><div className="scoreboard-main">
     <HeaderLeaguePicker activeSlug="bowl-challenge" currentTab={tab as LeagueTab} onSelect={onLeagueSelect}/>
     <div className="header-actions"><div className="header-slate"><span className="bowl-header-label">Bowl Challenge</span></div></div>
