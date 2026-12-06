@@ -138,3 +138,16 @@ test("preserves prior week results while showing a new week opening balance", ()
   assert.equal(history[0].totals.caleb, undefined);
   assert.equal(history[1].totals.caleb, 40);
 });
+
+test("labels a positive app cost credit without changing prior week payouts or ordinary deposits", () => {
+  const history = buildBankHistory([], [], [
+    { week: 15, user_id: "kam", opening_balance: 25, note: "Weeks 10–14 payout; App Cost +25", settlement_week: 14, settlement_amount: -205.31 },
+    { week: 15, user_id: "other", opening_balance: -5 },
+    { week: 15, user_id: "deposit", opening_balance: 25, note: "Deposit" }
+  ], true);
+  assert.equal(history[0].openingBalances.kam, 25);
+  assert.equal(history[0].openingAppCosts?.kam, 25);
+  assert.equal(history[0].openingAppCosts?.other, -5);
+  assert.equal(history[0].openingAppCosts?.deposit, undefined);
+  assert.equal(history[1].totals.kam, -205.31);
+});

@@ -67,6 +67,9 @@ export function buildBankHistory(bankEntries: BankEntry[], sideBets: HistorySide
     if (!Number.isFinite(week)) continue;
     const opening = ensureWeek(byWeek, week);
     opening.openingBalances[reset.user_id] = Number(reset.opening_balance || 0);
+    if (football2026 && week === 15 && Number(reset.opening_balance) > 0 && /\bApp Cost\s*\+/i.test(reset.note || "")) {
+      (opening.openingAppCosts ||= {})[reset.user_id] = Number(reset.opening_balance);
+    }
     if (football2026 && week === 15 && Number(reset.opening_balance) === -5) {
       (opening.openingAppCosts ||= {})[reset.user_id] = -5;
       const prior = ensureWeek(byWeek, 14);
