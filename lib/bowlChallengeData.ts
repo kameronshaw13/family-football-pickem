@@ -21,36 +21,40 @@ export async function bowlContext(profileId: string) {
   return group as {id:string;slug:string;name:string};
 }
 
+function isArmyNavy(game: Game) {
+  const teams = [game.home_team, game.away_team];
+  return teams.some(team => /^army\b/i.test(team)) && teams.some(team => /^navy\b/i.test(team));
+}
+
 /** Uses ESPN's event metadata rather than assuming a neutral-site stadium identifies a CFP game. */
-async function phaseFromEspn(game: Game): Promise<{phase:Phase;label:string|null}> {
+async function phaseFromEspn(game: Game): Promise<{phase:Phase;label:string|null}|null> {
   const kickoff=new Date(game.commence_time);
+  if (isArmyNavy(game)) return {phase:"bowl",label:"Army-Navy Game"};
   if (kickoff < new Date("2026-12-07T00:00:00-06:00")) return {phase:"conference",label:"Conference Championships"};
-  // Official 2026-27 CFP calendar (first round, quarterfinals, semifinals, title).
-  // Certain neutral-site ESPN summaries show only the bowl name, so dates are
-  // authoritative for the 2026 CFP games and not the home/away designation.
-  const date=new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York",year:"numeric",
-    month:"2-digit",day:"2-digit"}).format(kickoff);
-  const cfpDates=new Set(["2026-12-18","2026-12-19","2026-12-30","2027-01-01",
-    "2027-01-14","2027-01-15","2027-01-25"]);
-  if(cfpDates.has(date))return {phase:"cfp",label:date==="2027-01-25"?
-    "CFP National Championship":date==="2026-12-18"||date==="2026-12-19"?
-    "CFP First Round":date==="2027-01-14"||date==="2027-01-15"?
-    "CFP Semifinal":"CFP Quarterfinal"};
+  // Bowl games can share dates with CFP games. Use event-specific metadata,
+  // never a date alone, to determine whether playoff bonus points apply.
+  const date = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(kickoff);
+  const possiblePlayoff = new Set(["2026-12-18","2026-12-19","2026-12-30","2027-01-01","2027-01-14","2027-01-15","2027-01-25"]).has(date);
+  // Don't assign ordinary bowl points to a possible playoff matchup when the
+  // provider hasn't published the event metadata yet. Retry on the next sync.
+  const unknown = (): {phase:Phase;label:string|null}|null => possiblePlayoff ? null : {phase:"bowl",label:null};
   try {
-    if (!game.espn_event_id) return {phase:"bowl",label:null};
+    if (!game.espn_event_id) return unknown();
     const url = "https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=" + encodeURIComponent(game.espn_event_id);
     const res = await fetch(url,{signal:AbortSignal.timeout(4500),next:{revalidate:86400}});
-    if (!res.ok) return {phase:"bowl",label:null};
+    if (!res.ok) return unknown();
     const data = await res.json();
     const competition = data.header?.competitions?.[0] || {};
     const text = [competition.notes?.map((n:{headline?:string}) => n.headline).join(" "),competition.type?.text,
-      data.header?.gameNote,data.header?.season?.type?.name,data.header?.name,data.header?.events?.[0]?.name,
+      data.header?.gameNote,data.header?.name,data.header?.events?.[0]?.name,
       data.header?.competitions?.[0]?.conferenceCompetition?.displayName].filter(Boolean).join(" ");
-    const label = competition.notes?.[0]?.headline || null;
-    if (/college football playoff|CFP (first|quarter|semi|national)|playoff (first|quarter|semi|national)/i.test(text))
-      return {phase:"cfp",label};
+    const headlines = (competition.notes || []).map((n:{headline?:string}) => n.headline).filter(Boolean) as string[];
+    const playoffPattern = /college football playoff|CFP (first|quarter|semi|national)|playoff (first|quarter|semi|national)/i;
+    const label = headlines.find(headline => playoffPattern.test(headline)) || headlines[0] || null;
+    if (playoffPattern.test(text)) return {phase:"cfp",label:label || text};
+    if (possiblePlayoff && !label) return null;
     return {phase:"bowl",label};
-  } catch {return {phase:"bowl",label:null};}
+  } catch {return unknown();}
 }
 
 export async function syncBowlGames() {
@@ -58,22 +62,45 @@ export async function syncBowlGames() {
     .gte("commence_time",BOWL_START).lt("commence_time",BOWL_END)
     .order("commence_time",{ascending:true});
   if (error) throw new Error(error.message);
-  // The December 12 Army-Navy rivalry is not a conference title or bowl.
-  const games = (data || []).filter((g:Game) =>
-    new Date(g.commence_time) < new Date("2026-12-07T00:00:00-06:00") ||
-    new Date(g.commence_time) >= new Date("2026-12-13T00:00:00-06:00")) as Game[];
+  // Only actual football events belong in the contest. The main league
+  // generates administrative game rows for missing picks.
+  const candidates = (data || []).filter((g:Game) =>
+    !g.id.startsWith("admin-") && g.current_bookmaker !== "Administrative" &&
+    (new Date(g.commence_time) < new Date("2026-12-07T00:00:00-06:00") ||
+      new Date(g.commence_time) >= new Date("2026-12-13T00:00:00-06:00") ||
+      isArmyNavy(g))) as Game[];
   const {data:existing,error:existingError} = await db().from("bowl_challenge_games").select("*");
   if (existingError) throw new Error(existingError.message);
   const byId = new Map((existing || []).map((row:any)=>[row.game_id,row]));
+  // Prefer the already-enrolled event to keep picks attached to their original
+  // game ID; otherwise prefer the canonical ESPN row. Some schedule sources
+  // publish two IDs for the same matchup (notably Army-Navy).
+  const gameIdentity = (g: Game) => g.espn_event_id || ( /^\d+$/.test(g.id) ? g.id : null );
+  const matchupIdentity = (g: Game) => [g.away_team, g.home_team].map(t => t.toLowerCase().trim()).sort().join("|") + "|" + new Date(g.commence_time).toISOString().slice(0,10);
+  const games: Game[] = [];
+  const ranked = [...candidates].sort((a,b) => Number(byId.has(b.id)) - Number(byId.has(a.id)) ||
+    Number(b.id === gameIdentity(b)) - Number(a.id === gameIdentity(a)) ||
+    Number(Boolean(gameIdentity(b))) - Number(Boolean(gameIdentity(a))));
+  for (const game of ranked) {
+    if (games.some(prior => (gameIdentity(game) && gameIdentity(game) === gameIdentity(prior)) ||
+      matchupIdentity(game) === matchupIdentity(prior))) continue;
+    games.push(game);
+  }
+  games.sort((a,b) => Date.parse(a.commence_time) - Date.parse(b.commence_time));
   const newGames = games.filter(g=>!byId.has(g.id));
   const phases = await Promise.all(newGames.map(phaseFromEspn));
-  if(newGames.length) {
-    const rows = newGames.map((game,index)=>({game_id:game.id,...phases[index]}));
+  const rowsToEnroll = newGames.flatMap((game,index) => {
+    const phase = phases[index];
+    return phase ? [{game_id:game.id,...phase}] : [];
+  });
+  if(rowsToEnroll.length) {
+    const rows = rowsToEnroll;
     const {error:e}=await db().from("bowl_challenge_games").upsert(rows,{onConflict:"game_id",ignoreDuplicates:true});
     if(e) throw new Error(e.message);
   }
   const cutoff = (g:Game) => new Date(g.commence_time).getTime() - 60 * 60 * 1000;
-  const upcoming = games.filter(g=>Date.now()<cutoff(g) && !byId.get(g.id)?.frozen_at);
+  const enrolledIds = new Set([...byId.keys(), ...rowsToEnroll.map(row=>row.game_id)]);
+  const upcoming = games.filter(g=>enrolledIds.has(g.id) && Date.now()<cutoff(g) && !byId.get(g.id)?.frozen_at);
   if(upcoming.length) {
     const quotedAt = new Date().toISOString();
     const quotes=await fetchActionNetworkMarkets(upcoming.slice(0,80));
@@ -100,7 +127,7 @@ export async function syncBowlGames() {
       }
     }
   }
-  for(const game of games.filter(g=>Date.now()>=cutoff(g) && !byId.get(g.id)?.frozen_at)) {
+  for(const game of games.filter(g=>enrolledIds.has(g.id) && Date.now()>=cutoff(g) && !byId.get(g.id)?.frozen_at)) {
     const {error:e}=await db().from("bowl_challenge_games")
       .update({frozen_at:new Date(cutoff(game)).toISOString()})
       .eq("game_id",game.id).is("frozen_at",null);
