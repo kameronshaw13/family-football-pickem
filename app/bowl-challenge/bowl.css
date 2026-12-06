@@ -23,3 +23,7 @@
 .bowl-app .panel > .section-tabs.bowl-board-title { display:grid; grid-template-columns:1fr; place-items:center; text-align:center; min-height:44px; }
 .bowl-app .bowl-board-title h1 { font-size:16px; line-height:1.25; margin:0; }
 .bowl-app .bowl-header-label { font-family:var(--font-display); font-size:13px; font-weight:800; white-space:nowrap; }
+
+/* Match the shared visible-pick inset: group-list already spans the page. */
+.bowl-app .card-panel .group-card > .pick-card { margin-inline: 0; }
+.bowl-app .card-panel .group-card > .pick-card:first-of-type::before { display: none; }
