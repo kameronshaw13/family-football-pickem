@@ -6,6 +6,8 @@ import { canRefreshSpread, getFootballWeek, getGameLockTime, getSpreadFreezeTime
 import { createNotificationSafely } from "@/lib/notifications";
 import { notificationTeamName } from "@/lib/notificationTeamName";
 import { isEligibleSeasonGame } from "@/lib/seasonRules";
+import { isFbsTeamGame } from "@/lib/cfbConferences";
+import { BOWL_START, BOWL_END } from "@/lib/bowlChallengeData";
 import { normalizeSpreadForSelectedTeam, spreadText, underdogWinValue } from "@/lib/spreads";
 import { normalizeVerifiedMarketSpread } from "@/lib/marketSpread";
 import { normalizeTeamNameKey, teamDisplayName } from "@/lib/teamNames";
@@ -101,13 +103,20 @@ export async function syncUpcomingFootballSchedule(
   now = new Date()
 ) {
   const { start, end } = targetWindow(now);
+  const postseasonActive = now >= new Date(BOWL_START) && now < new Date(BOWL_END);
+  const postseasonEnd = new Date(BOWL_END);
+  const identityEnd = postseasonActive && postseasonEnd > end ? postseasonEnd : end;
+  const eligibleScheduleGame = (game: Parameters<typeof isEligibleSeasonGame>[0]) =>
+    isEligibleSeasonGame(game) || (postseasonActive && game.league === "CFB" &&
+      new Date(game.commence_time) >= new Date(BOWL_START) &&
+      new Date(game.commence_time) < postseasonEnd && isFbsTeamGame(game));
   // ESPN can move a game after its old kickoff has passed. Keep recent rows in
   // the identity lookup so the same game is rescheduled instead of duplicated.
   const identityStart = new Date(now.getTime() - 21 * DAY_MS).toISOString();
   const [existingRows, teamIdentityRows] = await Promise.all([
     readFootballScheduleRows(supabase,
       "id,espn_event_id,league,commence_time,home_team,away_team,neutral_site,home_logo_url,away_logo_url,current_spread_team,current_spread,current_bookmaker,updated_at",
-      { start: identityStart, end: end.toISOString() }),
+      { start: identityStart, end: identityEnd.toISOString() }),
     readFootballScheduleRows(supabase, "league,home_team,away_team,home_logo_url,away_logo_url")
   ]);
 
@@ -146,6 +155,12 @@ export async function syncUpcomingFootballSchedule(
 
   const rankMap = await fetchEspnCfbRankMap();
   const dateHints = dateHintsForWindow(now);
+  const cfbDateHints = [...dateHints];
+  if (postseasonActive) {
+    for (let at = end.getTime() + DAY_MS; at < postseasonEnd.getTime(); at += DAY_MS) {
+      cfbDateHints.push(new Date(at).toISOString());
+    }
+  }
   const rows: any[] = [];
   const rowByMatchup = new Map<string, any>();
   const actionSchedules = new Map<League, ActionNetworkScheduledGame[]>();
@@ -162,7 +177,7 @@ export async function syncUpcomingFootballSchedule(
 
   for (const league of ["CFB", "NFL"] as League[]) {
     const actionSchedule = actionSchedules.get(league) || [];
-    const schedule = await fetchEspnSchedule(league, dateHints, 15 * 60, 0);
+    const schedule = await fetchEspnSchedule(league, league === "CFB" ? cfbDateHints : dateHints, 15 * 60, 0);
     for (const event of schedule) {
       const matchupKey = matchupIdentityKey(league, event.awayTeam.displayName, event.homeTeam.displayName);
       const matchupRow = existingByMatchup.get(matchupKey);
@@ -200,7 +215,7 @@ export async function syncUpcomingFootballSchedule(
         home_logo_url: event.homeTeam.logoUrl,
         away_logo_url: event.awayTeam.logoUrl
       };
-      if (!isEligibleSeasonGame(game)) continue;
+      if (!eligibleScheduleGame(game)) continue;
 
       const lockTime = getGameLockTime(commenceTime);
       const row = {
@@ -259,7 +274,7 @@ export async function syncUpcomingFootballSchedule(
         home_logo_url: homeIdentity?.logo || null,
         away_logo_url: awayIdentity?.logo || null
       };
-      if (!isEligibleSeasonGame(game)) continue;
+      if (!eligibleScheduleGame(game)) continue;
 
       const lockTime = getGameLockTime(actionGame.commenceTime);
       const row = {
