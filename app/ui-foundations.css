@@ -2074,8 +2074,8 @@ body:has(.confirmation-backdrop) {
 .picks-panel > .section-tabs,
 .card-panel > .section-tabs,
 .standings-panel > .section-tabs {
-  height: 45px;
-  grid-template-rows: 44px 1px;
+  height: var(--ui-board-tab-height);
+  grid-template-rows: calc(var(--ui-board-tab-height) - 1px) 1px;
   border-bottom: 0;
   box-shadow: none;
   overflow: visible;
@@ -2096,8 +2096,8 @@ body:has(.confirmation-backdrop) {
 .card-panel > .section-tabs button,
 .standings-panel > .section-tabs button {
   position: relative;
-  height: 44px;
-  min-height: 44px;
+  height: calc(var(--ui-board-tab-height) - 1px);
+  min-height: calc(var(--ui-board-tab-height) - 1px);
   padding-top: 0;
   padding-bottom: 0;
   border: 0;

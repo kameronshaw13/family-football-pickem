@@ -128,3 +128,15 @@ test("side bet batch, presentation and lock enhancements share league/week looku
   assert.match(read("app/ui-settings-base.css"), /min-height: var\(--ui-settings-row-height\)/);
   assert.match(read("components/FavoriteTeamsSettings.tsx"), /favorite-team-logo/);
 });
+
+test("mobile board tabs share the height used by sticky league headings", () => {
+  const foundations = read("app/ui-foundations.css");
+  const board = read("app/ui-board-refinements.css");
+  assert.match(foundations, /height: var\(--ui-board-tab-height\)/);
+  assert.match(board, /height: var\(--ui-board-tab-height\)/);
+  assert.match(board, /top: calc\(env\(safe-area-inset-top\) \+ var\(--header-height\) \+ var\(--ui-board-tab-height\)\)/);
+  assert.match(board, /bottom: calc\(var\(--nav-height\) \+ env\(safe-area-inset-bottom\)\) !important/);
+  assert.match(board, /\.game-list\[hidden\] \{ display: none !important; \}/);
+  assert.match(read("components/BoardDaySelector.tsx"), /prefers-reduced-motion: reduce/);
+  assert.match(read("components/MenuSelect.tsx"), /triggerRef\.current\?\.focus/);
+});

@@ -14,11 +14,12 @@ export default function BoardDaySelector({ days, value, today, onChange, include
     const selected = container?.querySelector<HTMLElement>('[aria-selected="true"]');
     if (!container || !selected) return;
     // Center the selected day on first paint, not only after a transition.
-    const left = selected.offsetLeft - (container.clientWidth - selected.offsetWidth) / 2;
+    const left = container.scrollLeft + selected.getBoundingClientRect().left - container.getBoundingClientRect().left - (container.clientWidth - selected.offsetWidth) / 2;
     const initial = container.dataset.dayReady !== "true";
     container.dataset.dayReady = "true";
-    container.scrollTo({ left, behavior: initial ? "instant" : "smooth" });
-  }, [value, dayListSignature]);
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    container.scrollTo({ left, behavior: initial || reducedMotion ? "instant" : "smooth" });
+  }, [value, dayListSignature, includeAll]);
   if (!days.length) return null;
   return <div className="board-day-selector" role="tablist" ref={scroller} aria-label="Select game day">
     {includeAll && <button type="button" role="tab" aria-selected={value === "ALL"}
