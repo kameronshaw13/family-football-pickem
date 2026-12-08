@@ -62,3 +62,20 @@ Legacy `--space-1..5` are compatibility aliases, not a competing scale. Page, ba
 - Basketball box-score stat columns are 44px with a 152px player column; horizontal scrolling stays inside the table. Team selectors use provider abbreviations and full team names remain in the body.
 - Shot locations come only from valid ESPN field-goal coordinates. Reject missing/sentinel coordinates and do not infer a location from text. Made shots are open circles; misses are X marks. Current-period selection follows quarter/half changes automatically, while All periods retains the full game.
 - The shot chart remains accessible after the game ends. Long heaves extend the court instead of being moved or dropped.
+
+## Shared control dimensions (December 8, 2026)
+
+These canonical tokens preserve the current compact geometry and are checked by the CSS audit. They apply to shared controls across football, basketball, Bowl Challenge and Games of the Week, not to fixed bottom navigation or sport-specific data tables.
+
+| Token | Value | Use |
+|---|---:|---|
+| `--ui-menu-option-height` | 38px | Standard dropdown rows |
+| `--ui-menu-heading-height` | 28px | Grouped dropdown labels |
+| `--ui-menu-text-size` / `--ui-menu-text-weight` | 12px / 700 | Default selector text |
+| `--ui-league-heading-height` | 48px | Shared board league and Favorites header |
+| `--ui-board-tab-height` | 45px | Sticky board header offset |
+| `--ui-day-height` | 51px | Day strip and selected day |
+| `--ui-day-width` / `--ui-day-width-narrow` | 92px / 88px | Day strip centering, narrow phones |
+| `--ui-rule-heading-height` | 39px | Full-width league rule rows |
+
+Preserve the existing blue-grey chrome, cream matchup headers, white team rows and flat divider ownership. The actual light-theme palette is owned by ui-experience.css. Do not introduce feature-specific variants of these shared dimensions; document and test responsive exceptions. Shared SectionTabs exposes its selected state without changing the navigation layout.

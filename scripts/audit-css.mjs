@@ -399,6 +399,11 @@ for (const {base, owners} of sharedCascadePairs) {
 const canonicalTokens = {
   "--ui-space-1": "4px", "--ui-space-2": "8px", "--ui-space-3": "12px",
   "--ui-space-4": "16px", "--ui-space-5": "24px",
+  "--ui-menu-option-height": "38px", "--ui-menu-heading-height": "28px",
+  "--ui-menu-text-size": "12px", "--ui-menu-text-weight": "700",
+  "--ui-league-heading-height": "48px", "--ui-board-tab-height": "45px",
+  "--ui-day-height": "51px", "--ui-day-width": "92px", "--ui-day-width-narrow": "88px",
+  "--ui-rule-heading-height": "39px",
   "--ui-divider-row": "1px solid var(--line)",
   "--ui-divider-section": "1px solid var(--line-strong)",
   "--ui-radius-flat": "0", "--ui-radius-label": "2px", "--ui-radius-action": "4px",

@@ -14,6 +14,17 @@
   --pick-card-row-height: 62px;
   --card-logo-column: 38px;
   --card-logo-gap: 10px;
+  /* Canonical shared control geometry; preserve the current compact phone layout. */
+  --ui-menu-option-height: 38px;
+  --ui-menu-heading-height: 28px;
+  --ui-menu-text-size: 12px;
+  --ui-menu-text-weight: 700;
+  --ui-league-heading-height: 48px;
+  --ui-board-tab-height: 45px;
+  --ui-day-height: 51px;
+  --ui-day-width: 92px;
+  --ui-day-width-narrow: 88px;
+  --ui-rule-heading-height: 39px;
   /* Canonical application spacing scale. Existing --space-* names remain aliases. */
   --ui-space-1: 4px;
   --ui-space-2: 8px;
@@ -168,7 +179,7 @@ p { margin: 0; }
 .compact-select select { appearance: none; width: 100%; padding: 6px 27px 5px var(--ui-space-2); border: 0; color: var(--ink); background: transparent; box-shadow: none; font-family: var(--font-display); font-size: 12px; font-weight: 700; outline: none; text-transform: uppercase; -webkit-tap-highlight-color: transparent; }
 .compact-select svg { position: absolute; right: 1px; color: var(--blue-dark); pointer-events: none; }
 .custom-select { position: relative; overflow: visible; }
-.custom-select-trigger { width: 100%; min-height: 30px; padding: 6px 27px 5px var(--ui-space-2); overflow: hidden; border: 0; color: var(--ink); background: transparent; font-family: var(--font-display); font-size: 12px; font-weight: 700; outline: 0; text-align: left; text-overflow: ellipsis; text-transform: uppercase; touch-action: manipulation; white-space: nowrap; }
+.custom-select-trigger { width: 100%; min-height: 30px; padding: 6px 27px 5px var(--ui-space-2); overflow: hidden; border: 0; color: var(--ink); background: transparent; font-family: var(--font-display); font-size: var(--ui-menu-text-size); font-weight: var(--ui-menu-text-weight); outline: 0; text-align: left; text-overflow: ellipsis; text-transform: uppercase; touch-action: manipulation; white-space: nowrap; }
 .custom-select-label { display: flex; width: 100%; min-width: 0; align-items: center; justify-content: space-between; gap: 6px; overflow: hidden; }
 .custom-select-label > .numeric-token { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .custom-select.open { z-index: 25; border-bottom-color: var(--blue); }
@@ -178,13 +189,13 @@ p { margin: 0; }
 .custom-select-menu { position: absolute; top: calc(100% + 4px); right: 0; z-index: 30; display: grid; width: 100%; min-width: 0; max-height: min(360px, 48svh); overflow-y: auto; overscroll-behavior: contain; border: var(--ui-divider-section); box-shadow: none; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .custom-select-menu::-webkit-scrollbar { display: none; width: 0; height: 0; }
 .custom-select-section { display: contents; }
-.custom-select-option { display: flex; width: 100%; height: 38px; min-height: 38px; align-items: center; padding: var(--ui-space-2) 10px; border: 0; color: var(--ink); background: var(--panel); font-family: var(--font-display); font-size: 12px; font-weight: 700; line-height: 1.2; text-align: left; text-transform: uppercase; touch-action: manipulation; }
+.custom-select-option { display: flex; width: 100%; height: var(--ui-menu-option-height); min-height: var(--ui-menu-option-height); align-items: center; padding: var(--ui-space-2) 10px; border: 0; color: var(--ink); background: var(--panel); font-family: var(--font-display); font-size: var(--ui-menu-text-size); font-weight: var(--ui-menu-text-weight); line-height: 1.2; text-align: left; text-transform: uppercase; touch-action: manipulation; }
 .custom-select-menu > .custom-select-section:first-child > .custom-select-option:first-child { border-top: 0; }
 .custom-select-option.selected { color: var(--blue-dark); background: var(--blue-soft); }
 .custom-select-option:active { background: var(--hover); }
-.custom-select-group-label { display: flex; min-height: 28px; align-items: center; padding: var(--ui-space-1) 10px; border-top: var(--ui-divider-row); color: var(--header-muted); background: var(--surface-soft); font-size: 10px; font-weight: 800; line-height: 1.1; text-align: left; text-transform: uppercase; }
+.custom-select-group-label { display: flex; min-height: var(--ui-menu-heading-height); align-items: center; padding: var(--ui-space-1) 10px; border-top: var(--ui-divider-row); color: var(--header-muted); background: var(--surface-soft); font-size: 10px; font-weight: 800; line-height: 1.1; text-align: left; text-transform: uppercase; }
 .game-menu-select .custom-select-section:first-child .custom-select-group-label { border-top: 0; }
-.game-menu-select .custom-select-option { height: auto; min-height: 38px; }
+.game-menu-select .custom-select-option { height: auto; min-height: var(--ui-menu-option-height); }
 .game-days { display: grid; gap: var(--space-4); }
 .game-day-marker { display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-2); color: var(--ink); }
 .game-day-marker > b { display: flex; min-height: 28px; flex: 0 0 auto; align-items: center; padding: 0 var(--ui-space-2); color: #fff; background: var(--graphite); box-shadow: inset 0 -2px 0 var(--blue); font-family: var(--font-display); font-size: 10px; font-weight: 800; }
@@ -1396,10 +1407,6 @@ fieldset .field-label { padding: 0; }
   background: var(--blue);
 }
 
-.custom-select-menu {
-  row-gap: 1px;
-  background: var(--line);
-}
 .custom-select-option,
 .custom-select-group-label {
   border-top: 0;

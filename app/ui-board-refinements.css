@@ -607,9 +607,9 @@
 .picks-panel .board-league-group > .board-league-header {
   display: flex !important;
   box-sizing: border-box;
-  height: 48px;
-  min-height: 48px;
-  max-height: 48px;
+  height: var(--ui-league-heading-height);
+  min-height: var(--ui-league-heading-height);
+  max-height: var(--ui-league-heading-height);
   padding: 0 var(--page-gutter) !important;
   align-items: center !important;
   border-top: 1px solid var(--tracker-section-divider);
@@ -798,7 +798,7 @@
 .picks-panel .board-sticky-controls > .board-day-selector {
   position: relative;
   z-index: 1;
-  min-height: 51px;
+  min-height: var(--ui-day-height);
   margin: 0 calc(var(--page-gutter) * -1);
   padding-inline: var(--page-gutter);
   background: var(--canvas) !important;
@@ -806,7 +806,7 @@
 /* League and Favorites headings are the only sticky Pick Board elements. */
  .picks-panel .board-league-group > .board-league-header {
   position: sticky;
-  top: calc(env(safe-area-inset-top) + var(--header-height) + 45px);
+  top: calc(env(safe-area-inset-top) + var(--header-height) + var(--ui-board-tab-height));
   z-index: 19;
   border-bottom-color: var(--line-strong) !important;
 }
@@ -888,12 +888,12 @@ html[data-theme="dark"] .picks-panel .board-filter-row .custom-select-option.sel
 
 /* Smaller, closer-together dates without reducing the touch target height. */
 .picks-panel .board-sticky-controls > .board-day-selector > button {
-  min-width: 92px;
+  min-width: var(--ui-day-width);
   padding-inline: 5px;
 }
 @media (max-width: 380px) {
   .picks-panel .board-sticky-controls > .board-day-selector > button {
-    min-width: 88px;
+    min-width: var(--ui-day-width-narrow);
   }
 }
 
@@ -904,7 +904,7 @@ html[data-theme="dark"] .picks-panel .board-filter-row .custom-select-option.sel
 .picks-panel .board-filter-row .context-select .custom-select-group-label::after { content: none !important; }
 .picks-panel .board-filter-row .context-select .custom-select-group-label { border-bottom: var(--ui-divider-row) !important; }
 /* Reduce the bottom of the date strip by 3px without moving date lettering. */
-.picks-panel .board-sticky-controls > .board-day-selector > button { min-height: 51px; padding-bottom: 0; }
+.picks-panel .board-sticky-controls > .board-day-selector > button { min-height: var(--ui-day-height); padding-bottom: 0; }
 
 /* Games of the Week uses the board inside the standard detail sheet. */
 .featured-vote-entry {
@@ -1106,7 +1106,6 @@ button.bowl-market-cell:enabled:active { background: var(--hover); }
 .favorite-team-filters .custom-select { min-width:0; width:100%; }
 .favorite-team-filters .custom-select-trigger { min-height:40px; width:100%; }
 .favorite-team-filters .custom-select-menu { z-index:30; row-gap:0; background:var(--panel); }
-.favorite-team-filters .custom-select-option + .custom-select-option { border-top:var(--ui-divider-row); }
 .featured-vote-dialog #featured-vote-title:focus { outline:none; }
 .featured-vote-board .board-league-group > .board-league-header { position:relative; top:auto; }
 .featured-vote-board .board-league-group .game-list { margin-inline:0; }
