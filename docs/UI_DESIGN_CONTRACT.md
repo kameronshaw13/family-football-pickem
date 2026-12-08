@@ -83,3 +83,7 @@ Preserve the existing blue-grey chrome, cream matchup headers, white team rows a
 ## Phase 2: board presentation ownership
 
 Pick Board, Side Bets, Bowl Challenge and Games of the Week use BoardMatchupHeader and BoardPreviewButton for the same compact status/neutral-site/header action structure. Pick Board and Bowl Challenge use BoardFavoriteButton for the same star and pressed state. BoardTeamIdentity owns team logo, rank and name, including the Side Bets live-score wrapper. Both filter rows share selected-cell fills, grouped separators and conference text sizing; their distinct controls and business logic remain independent. Keep the side bet live score and market simultaneously visible. Missing market quotes display a dash, not zero. Preserve the selected game day, original locking and grading behavior and read-only or disabled states.
+
+## Phase 3: card and standings presentation
+
+PickCardRow owns the title, market, metadata and result slots for editable picks, league cards and bank weekly results. Preserve existing DOM hooks for manual lock and no-submission rows; read-only rows must not gain editable actions. Bowl Challenge read-only cards use the same league-row geometry. Shared card section headers use 32px; keep full-width row and section dividers. Center season and bank headings, keep weekly headings left aligned, and align standings numerical values with their column labels. Do not change sorting, saved terms, bank computations, scores or grading in a presentation pass.

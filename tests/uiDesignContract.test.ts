@@ -90,3 +90,15 @@ test("side bet batch, presentation and lock enhancements share league/week looku
   assert.match(sideBets, /<LivePeriodText\b/);
   assert.match(read("app/ui-board-refinements.css"), /:is\(\.board-filter-row, \.side-bet-filter-row\)/);
 });
+
+ test("pick rows share a single presentation component without changing editable hooks", () => {
+  const row = read("components/PickCardRow.tsx");
+  assert.match(row, /className="pick-card" data-game-id/);
+  assert.match(row, /className="pick-row-actions"/);
+  assert.match(row, /variant === "league"/);
+  assert.match(row, /variant === "bank"/);
+  assert.match(read("components/PickemPickViews.tsx"), /<PickCardRow variant="league"/);
+  assert.match(read("components/PickemStandingsViews.tsx"), /variant="bank"/);
+  assert.match(read("components/BowlChallengeApp.tsx"), /variant=\{readOnly \? "league" : "mine"\}/);
+  assert.match(read("app/ui-foundations.css"), /--ui-card-section-height: 32px/);
+});

@@ -403,7 +403,7 @@ const canonicalTokens = {
   "--ui-menu-text-size": "12px", "--ui-menu-text-weight": "700",
   "--ui-league-heading-height": "48px", "--ui-board-tab-height": "45px",
   "--ui-day-height": "51px", "--ui-day-width": "92px", "--ui-day-width-narrow": "88px",
-  "--ui-rule-heading-height": "39px",
+  "--ui-rule-heading-height": "39px", "--ui-card-section-height": "32px",
   "--ui-divider-row": "1px solid var(--line)",
   "--ui-divider-section": "1px solid var(--line-strong)",
   "--ui-radius-flat": "0", "--ui-radius-label": "2px", "--ui-radius-action": "4px",
