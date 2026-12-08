@@ -334,11 +334,14 @@ export function BoardTeamName({ game, team }: { game: GameFields<"league" | "hom
   </span>;
 }
 
-export function BoardTeamIdentity({ game, team }: {
+export function BoardTeamIdentity({ game, team, nameWrapperClassName, trailing }: {
   game: GameFields<"league" | "home_team" | "home_rank" | "away_rank" | "home_logo_url" | "away_logo_url">;
   team: string;
+  nameWrapperClassName?: string;
+  trailing?: React.ReactNode;
 }) {
-  return <><TeamLogo url={logoForTeam(game, team)} name={team} /><BoardTeamName game={game} team={team} /></>;
+  const name = <BoardTeamName game={game} team={team} />;
+  return <><TeamLogo url={logoForTeam(game, team)} name={team} />{nameWrapperClassName ? <span className={nameWrapperClassName}>{name}{trailing}</span> : <>{name}{trailing}</>}</>;
 }
 
 export function weekdayAbbreviation(iso: string) {

@@ -844,33 +844,33 @@
 
 /* One and only one border between dropdown entries. Each row owns its
    bottom border, so grouped headings cannot double it with the next row. */
-.picks-panel .board-filter-row .custom-select-menu {
+.picks-panel :is(.board-filter-row, .side-bet-filter-row) .custom-select-menu {
   row-gap: 0;
   background: var(--panel);
 }
-.picks-panel .board-filter-row .custom-select-section > .custom-select-option,
-.picks-panel .board-filter-row .custom-select-section > .custom-select-group-label {
+.picks-panel :is(.board-filter-row, .side-bet-filter-row) .custom-select-section > .custom-select-option,
+.picks-panel :is(.board-filter-row, .side-bet-filter-row) .custom-select-section > .custom-select-group-label {
   border: 0 !important;
   border-bottom: var(--ui-divider-row) !important;
   box-shadow: none !important;
 }
-.picks-panel .board-filter-row .custom-select-section:last-child > :last-child {
+.picks-panel :is(.board-filter-row, .side-bet-filter-row) .custom-select-section:last-child > :last-child {
   border-bottom: 0 !important;
 }
 /* Keep long conference names within the equal-width third column. */
-.picks-panel .board-filter-row .context-select .custom-select-option {
+.picks-panel :is(.board-filter-row, .side-bet-filter-row) .context-select .custom-select-option {
   min-width: 0;
   padding-inline: 7px;
   font-size: 11px;
 }
-.picks-panel .board-filter-row .context-select .custom-select-option .custom-select-label,
-.picks-panel .board-filter-row .context-select .custom-select-group-label {
+.picks-panel :is(.board-filter-row, .side-bet-filter-row) .context-select .custom-select-option .custom-select-label,
+.picks-panel :is(.board-filter-row, .side-bet-filter-row) .context-select .custom-select-group-label {
   min-width: 0;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-.picks-panel .board-filter-row .context-select .custom-select-option .custom-select-label > * {
+.picks-panel :is(.board-filter-row, .side-bet-filter-row) .context-select .custom-select-option .custom-select-label > * {
   min-width: 0;
   overflow: hidden;
   white-space: nowrap;
@@ -878,8 +878,8 @@
 }
 
 /* Restore a full selected-cell fill instead of a text-only bold selection. */
-.picks-panel .board-filter-row .custom-select-option.selected,
-html[data-theme="dark"] .picks-panel .board-filter-row .custom-select-option.selected {
+.picks-panel :is(.board-filter-row, .side-bet-filter-row) .custom-select-option.selected,
+html[data-theme="dark"] .picks-panel :is(.board-filter-row, .side-bet-filter-row) .custom-select-option.selected {
   background: var(--blue-soft) !important;
   color: var(--blue-dark);
   font-weight: 750;
@@ -899,10 +899,10 @@ html[data-theme="dark"] .picks-panel .board-filter-row .custom-select-option.sel
 
 /* Nov 20: one separator at section transitions, not overlapping borders
    and pseudo-lines at Power/Group or basketball conference tiers. */
-.picks-panel .board-filter-row .context-select .custom-select-section:not(:last-child) > .custom-select-option:last-child { border-bottom: 0 !important; }
-.picks-panel .board-filter-row .context-select .custom-select-section > .custom-select-option:last-child::after,
-.picks-panel .board-filter-row .context-select .custom-select-group-label::after { content: none !important; }
-.picks-panel .board-filter-row .context-select .custom-select-group-label { border-bottom: var(--ui-divider-row) !important; }
+.picks-panel :is(.board-filter-row, .side-bet-filter-row) .context-select .custom-select-section:not(:last-child) > .custom-select-option:last-child { border-bottom: 0 !important; }
+.picks-panel :is(.board-filter-row, .side-bet-filter-row) .context-select .custom-select-section > .custom-select-option:last-child::after,
+.picks-panel :is(.board-filter-row, .side-bet-filter-row) .context-select .custom-select-group-label::after { content: none !important; }
+.picks-panel :is(.board-filter-row, .side-bet-filter-row) .context-select .custom-select-group-label { border-bottom: var(--ui-divider-row) !important; }
 /* Reduce the bottom of the date strip by 3px without moving date lettering. */
 .picks-panel .board-sticky-controls > .board-day-selector > button { min-height: var(--ui-day-height); padding-bottom: 0; }
 

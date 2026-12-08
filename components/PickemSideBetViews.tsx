@@ -6,6 +6,7 @@ import RuleItem from "@/components/RuleItem";
 import Leaderboard from "@/components/Leaderboard";
 import SectionTabs from "@/components/SectionTabs";
 import MatchupCardFrame from "@/components/MatchupCardFrame";
+import BoardMatchupHeader, { BoardPreviewButton } from "@/components/BoardMatchupHeader";
 import { sideBetMatchesGameFilter, sortSideBetsByGameStatus, sortSideBetsGroupedByGame, type SideBetGameFilter } from "@/lib/sideBetSorting";
 import { sideBetMarketText, sideBetOddsForTeam, sideBetOddsSuffix, sideBetTotalSideForTeam, sideBetLineText } from "@/lib/sideBetDisplay";
 import { money, roundedMoney, stakeMoney, normalizeRiskInput } from "@/lib/moneyDisplay";
@@ -55,6 +56,8 @@ import {
   SideBetResponseLine,
   ResponsiveTeamName,
   BoardTeamName,
+  BoardTeamIdentity,
+  LivePeriodText,
   LiveSituationText,
   dt,
   fullDateText,
@@ -717,11 +720,12 @@ export function SideBetGameCard({ game, market, boardMarket, selectedTeam, disab
   };
   const live = game.live_state === "in";
   return <MatchupCardFrame className={`side-bet-game-card ${disabled ? "closed" : ""} ${weekLocked ? "unopened-week" : ""} ${selectedTeam ? "selected" : ""}`.trim()}>
-    <div className="game-head compact-game-head">
-      <div className="game-time-group"><span className={live ? "game-live-status" : "game-time"}><NumericText text={live ? game.live_status || "Live" : timeText(game.commence_time)} /></span>{game.neutral_site && <span className="game-neutral-site">Neutral</span>}</div>
-      {live && <div className="side-bet-live-actions">{game.live_situation && <span className="side-bet-live-situation"><LiveSituationText game={game} /></span>}<button type="button" className="matchup-preview-trigger game-tracker-trigger" disabled={weekLocked} onClick={() => openPreview(game)}><span>GameTracker</span></button></div>}
-      {!live && <div className="matchup-preview-actions">{modelStars > 0 && game.league === "CFB" && <span className="board-model-stars" aria-label={`${modelStars} model edge star${modelStars === 1 ? "" : "s"}`}>{"★".repeat(modelStars)}</span>}<button type="button" className="matchup-preview-trigger side-bet-matchup-preview-trigger" disabled={weekLocked} onClick={() => openPreview(game)}><span>Matchup Preview</span></button></div>}
-    </div>
+    <BoardMatchupHeader neutral={game.neutral_site}
+      status={live ? <span className="game-live-status"><LivePeriodText game={game} /></span> : <span className="game-time"><NumericText text={timeText(game.commence_time)} /></span>}
+      actions={live
+        ? <div className="side-bet-live-actions">{game.live_situation && <span className="side-bet-live-situation"><LiveSituationText game={game} /></span>}<BoardPreviewButton tracking disabled={weekLocked} onClick={() => openPreview(game)} /></div>
+        : <div className="matchup-preview-actions">{modelStars > 0 && game.league === "CFB" && <span className="board-model-stars" aria-label={`${modelStars} model edge star${modelStars === 1 ? "" : "s"}`}>{"★".repeat(modelStars)}</span>}<BoardPreviewButton className="side-bet-matchup-preview-trigger" disabled={weekLocked} onClick={() => openPreview(game)} /></div>}
+    />
     <div className="stacked-matchup" data-neutral-site={game.neutral_site ? "true" : undefined} role="group" aria-label={`${displayTeamName(game, game.away_team)}${matchupSeparator(game)}${displayTeamName(game, game.home_team)}`}>
       {[game.away_team, game.home_team].map((team) => <button
         type="button"
@@ -731,11 +735,11 @@ export function SideBetGameCard({ game, market, boardMarket, selectedTeam, disab
         aria-pressed={selectedTeam === team}
         onClick={() => onSelect(game, team)}
       >
-        <TeamLogo url={logoForTeam(game, team)} name={team} />
-        <span className="side-bet-live-team-name"><BoardTeamName game={game} team={team} />{live && <strong className="side-bet-live-score"><NumericText text={team === game.away_team ? game.live_away_score ?? "—" : game.live_home_score ?? "—"} /></strong>}</span>
+        <BoardTeamIdentity game={game} team={team} nameWrapperClassName="side-bet-live-team-name"
+          trailing={live && <strong className="side-bet-live-score"><NumericText text={team === game.away_team ? game.live_away_score ?? "—" : game.live_home_score ?? "—"} /></strong>} />
         <span className={`team-spread ${boardMarket === "total" ? "side-bet-total-market" : ""}`.trim()}>{boardMarket === "total" && market?.total
           ? <><span className="side-bet-total-side">{team === game.away_team ? "O" : "U"}</span><NumericText text={market.total.points} /></>
-          : boardMarket === "spreads" && market?.spread ? <NumericText text={lineFor(team)} /> : null}</span>
+          : <NumericText text={lineFor(team)} />}</span>
       </button>)}
     </div>
   </MatchupCardFrame>;

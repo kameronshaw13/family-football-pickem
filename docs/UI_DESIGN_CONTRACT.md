@@ -79,3 +79,7 @@ These canonical tokens preserve the current compact geometry and are checked by 
 | `--ui-rule-heading-height` | 39px | Full-width league rule rows |
 
 Preserve the existing blue-grey chrome, cream matchup headers, white team rows and flat divider ownership. The actual light-theme palette is owned by ui-experience.css. Do not introduce feature-specific variants of these shared dimensions; document and test responsive exceptions. Shared SectionTabs exposes its selected state without changing the navigation layout.
+
+## Phase 2: board presentation ownership
+
+Pick Board, Side Bets, Bowl Challenge and Games of the Week use BoardMatchupHeader and BoardPreviewButton for the same compact status/neutral-site/header action structure. Pick Board and Bowl Challenge use BoardFavoriteButton for the same star and pressed state. BoardTeamIdentity owns team logo, rank and name, including the Side Bets live-score wrapper. Both filter rows share selected-cell fills, grouped separators and conference text sizing; their distinct controls and business logic remain independent. Keep the side bet live score and market simultaneously visible. Missing market quotes display a dash, not zero. Preserve the selected game day, original locking and grading behavior and read-only or disabled states.

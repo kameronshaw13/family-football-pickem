@@ -7,6 +7,7 @@ import Leaderboard from "@/components/Leaderboard";
 import SectionTabs from "@/components/SectionTabs";
 import PickCardRow from "@/components/PickCardRow";
 import MatchupCardFrame from "@/components/MatchupCardFrame";
+import BoardMatchupHeader, { BoardPreviewButton, BoardFavoriteButton } from "@/components/BoardMatchupHeader";
 import { sideBetMatchesGameFilter, sortSideBetsByGameStatus, sortSideBetsGroupedByGame, type SideBetGameFilter } from "@/lib/sideBetSorting";
 import { sideBetMarketText, sideBetOddsForTeam, sideBetOddsSuffix, sideBetTotalSideForTeam, sideBetLineText } from "@/lib/sideBetDisplay";
 import { money, roundedMoney, stakeMoney, normalizeRiskInput } from "@/lib/moneyDisplay";
@@ -174,21 +175,24 @@ export function GameCard({ game, picks, statusFilter, leagueFilter, weekIsOpen, 
   const liveSituation = gameIsLive ? liveSituationStatus(game) : "";
 
   return <MatchupCardFrame className={`filter-${leagueFilter.toLowerCase()} status-${statusFilter.toLowerCase()} ${dogView ? "dog-view" : ""} ${closed ? "closed" : ""} ${!weekIsOpen && !gameIsLive && !gameIsFinal ? "locked-out" : ""} ${existingMatchesView ? "selected" : ""} ${gameIsFinal && hasScore ? "final-outcome" : ""} ${showScoreValues ? "score-values" : ""}`}>
-    <div className={`game-head compact-game-head ${gameIsLive ? `live-tracker-head ${game.league === "CBB" || game.league === "NBA" ? "basketball-live-head" : ""}` : ""}`.trim()}>
-      <div className="game-time-group">{gameIsFinal ? <span className="game-final-status">Final</span> : isPostponedGame(game) ? <span className="game-final-status">{cardGameStateText(game, true)}</span> : gameIsLive ? <span className="game-live-status"><LivePeriodText game={game} /></span> : <span className="game-time"><NumericText text={timeText(game.commence_time)} /></span>}{game.neutral_site && <span className="game-neutral-site">Neutral</span>}</div>
-      <div className={`matchup-preview-actions${gameIsLive && (game.league === "CBB" || game.league === "NBA") ? " basketball-tracker-right" : ""}`}>
+    <BoardMatchupHeader
+      className={gameIsLive ? `live-tracker-head ${game.league === "CBB" || game.league === "NBA" ? "basketball-live-head" : ""}` : ""}
+      neutral={game.neutral_site}
+      status={gameIsFinal ? <span className="game-final-status">Final</span> : isPostponedGame(game) ? <span className="game-final-status">{cardGameStateText(game, true)}</span> : gameIsLive ? <span className="game-live-status"><LivePeriodText game={game} /></span> : <span className="game-time"><NumericText text={timeText(game.commence_time)} /></span>}
+      actions={<div className={`matchup-preview-actions${gameIsLive && (game.league === "CBB" || game.league === "NBA") ? " basketball-tracker-right" : ""}`}>
         {!gameIsLive && modelStars > 0 && game.league === "CFB" && !gameIsFinal && <span className="board-model-stars" aria-label={`${modelStars} model edge star${modelStars === 1 ? "" : "s"}`}>{"★".repeat(modelStars)}</span>}
-        {onFavorite && <button type="button" className={`board-favorite-trigger${favorite ? " active" : ""}`} aria-label={favoriteLocked ? "Favorite team game" : favorite ? "Remove game from favorites" : "Add game to favorites"} disabled={favoriteLocked} aria-pressed={favorite} onClick={() => onFavorite(game)}><Star size={18} strokeWidth={2} fill={favorite ? "#D4A72C" : "none"} aria-hidden="true" /></button>}
-        <button type="button" className="matchup-preview-trigger game-tracker-trigger" onClick={() => openPreview(game)}><span>{gameIsLive || gameIsFinal ? "GameTracker" : "Matchup Preview"}</span></button>
-      </div>
-      {gameIsLive && liveSituation && <div className="game-live-situation"><LiveSituationText game={game} /></div>}
-    </div>
+        {onFavorite && <BoardFavoriteButton favorite={favorite} locked={favoriteLocked} onClick={() => onFavorite(game)} />}
+        <BoardPreviewButton tracking={gameIsLive || gameIsFinal} onClick={() => openPreview(game)} />
+      </div>}
+      situation={gameIsLive && liveSituation && <div className="game-live-situation"><LiveSituationText game={game} /></div>}
+    />
 
     <div className="stacked-matchup" data-neutral-site={game.neutral_site ? "true" : undefined} role="group" aria-label={`${displayTeamName(game, game.away_team)}${matchupSeparator(game)}${displayTeamName(game, game.home_team)}`}>
       <button
         type="button"
         className={`team-row away-row ${awaySelectable ? "selectable" : ""} ${existingMatchesView && existing?.selected_team === game.away_team ? "picked-side" : ""} ${awayOpponentOnly ? "opponent-only" : ""} ${awayBlocked ? "blocked-side" : ""} ${resultClasses(game.away_team)}`}
         disabled={!awaySelectable}
+        aria-pressed={Boolean(existingMatchesView && existing?.selected_team === game.away_team)}
         onClick={() => choose(game.away_team)}
       >
         {showScoreValues ? <><TeamLogo url={logoForTeam(game, game.away_team)} name={game.away_team} /><span className="team-name-line"><BoardTeamName game={game} team={game.away_team} />{(awayResultLine || lockedLine(game.away_team)) && <span className="team-board-market"><NumericText text={awayResultLine ?? "—"} />{lockedLine(game.away_team)}</span>}</span></> : <BoardTeamIdentity game={game} team={game.away_team} />}
@@ -199,6 +203,7 @@ export function GameCard({ game, picks, statusFilter, leagueFilter, weekIsOpen, 
         type="button"
         className={`team-row home-row ${homeSelectable ? "selectable" : ""} ${existingMatchesView && existing?.selected_team === game.home_team ? "picked-side" : ""} ${homeOpponentOnly ? "opponent-only" : ""} ${homeBlocked ? "blocked-side" : ""} ${resultClasses(game.home_team)}`}
         disabled={!homeSelectable}
+        aria-pressed={Boolean(existingMatchesView && existing?.selected_team === game.home_team)}
         onClick={() => choose(game.home_team)}
       >
         {showScoreValues ? <><TeamLogo url={logoForTeam(game, game.home_team)} name={game.home_team} /><span className="team-name-line"><BoardTeamName game={game} team={game.home_team} />{(homeResultLine || lockedLine(game.home_team)) && <span className="team-board-market"><NumericText text={homeResultLine ?? "—"} />{lockedLine(game.home_team)}</span>}</span></> : <BoardTeamIdentity game={game} team={game.home_team} />}
