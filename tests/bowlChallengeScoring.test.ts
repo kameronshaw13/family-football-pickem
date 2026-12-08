@@ -2,13 +2,26 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import {bowlPotentialPoints,bowlEarnedPoints,bowlChampionshipTiebreakDistance} from "../lib/bowlChallengeScoring.ts";
 
-test("all finalized underdog moneyline tiers and boundaries",()=>{
- const tiers:[[number,number],...Array<[number,number]>]=[[0.5,1.4],[4.5,1.4],[5,2],[9.5,2],[10,3],[14.5,3],[15,5.25],[19.5,5.25],[20,6],[40,6]];
- for(const [spread,points] of tiers) assert.equal(bowlPotentialPoints("moneyline",spread),points);
+test("sliding moneyline rewards change on every half-point until the cap/floor",()=>{
+ let dog=1, favorite=1;
+ for(let tick=1;tick<=40;tick++){
+  const nextDog=bowlPotentialPoints("moneyline",tick/2);
+  const nextFavorite=bowlPotentialPoints("moneyline",-tick/2);
+  assert.ok(nextDog>dog);
+  assert.ok(nextFavorite<favorite);
+  assert.ok(nextDog+nextFavorite>2);
+  assert.equal(bowlPotentialPoints("moneyline",tick/2,true),Math.round(nextDog*200)/100);
+  dog=nextDog; favorite=nextFavorite;
+ }
+ assert.equal(dog,6); assert.equal(favorite,0.5);
+ assert.equal(bowlPotentialPoints("moneyline",40),6);
+ assert.equal(bowlPotentialPoints("moneyline",-40),0.5);
 });
-test("all finalized favorite moneyline tiers",()=>{
- for(const [spread,points] of [[-0.5,0.85],[-4.5,0.85],[-5,0.7],[-9.5,0.7],[-10,0.6],[-14.5,0.6],[-15,0.55],[-19.5,0.55],[-20,0.5],[-40,0.5]])
-   assert.equal(bowlPotentialPoints("moneyline",spread),points);
+test("sliding anchors and historic scoring",()=>{
+ for(const [spread,points] of [[1.5,1.15],[4.5,1.47],[9.5,2.18],[14.5,3.55],[19.5,5.75],[-1.5,0.91],[-4.5,0.81],[-9.5,0.71],[-14.5,0.61],[-19.5,0.51]])
+  assert.equal(bowlPotentialPoints("moneyline",spread),points);
+ assert.equal(bowlPotentialPoints("moneyline",4.5,false,true),1.4);
+ assert.equal(bowlPotentialPoints("moneyline",-4.5,false,true),0.85);
 });
 test("spreads totals pickems and CFP multiplier",()=>{
  for(const market of ["spread","total"] as const){

@@ -3,15 +3,33 @@ export const BOWL_CHALLENGE_PLAYERS = ["kameron", "caleb", "caden", "jack", "mas
 export type BowlMarket = "spread" | "total" | "moneyline";
 export type BowlResult = "win" | "loss" | "push" | "pending" | "canceled";
 
-/** December 2 scoring revision: higher underdog rewards, same six-point cap; CFP doubles base awards. */
-export function bowlPotentialPoints(market: BowlMarket, selectedSpread: number, isCfp = false): number {
+/** Sliding moneyline scale, in integer cents of points at half-point spread increments. */
+const DOG_ANCHORS = [[0,100],[3,115],[5,125],[9,147],[15,180],[19,218],[25,275],[29,355],[35,475],[39,575],[40,600]] as const;
+export function bowlPotentialPoints(market: BowlMarket, selectedSpread: number, isCfp = false, legacy = false): number {
   if (!Number.isFinite(selectedSpread)) throw new Error("Invalid spread");
   const magnitude = Math.abs(selectedSpread);
-  const tier = magnitude < 5 ? 0 : magnitude < 10 ? 1 : magnitude < 15 ? 2 : magnitude < 20 ? 3 : 4;
-  const base = market !== "moneyline" || selectedSpread === 0 ? 1
-    : selectedSpread > 0 ? [1.4, 2, 3, 5.25, 6][tier]
-    : [0.85, 0.7, 0.6, 0.55, 0.5][tier];
-  return base * (isCfp ? 2 : 1);
+  let cents = 100;
+  if (market === "moneyline" && selectedSpread !== 0) {
+    if (legacy) {
+      const tier = magnitude < 5 ? 0 : magnitude < 10 ? 1 : magnitude < 15 ? 2 : magnitude < 20 ? 3 : 4;
+      cents = (selectedSpread > 0 ? [140,200,300,525,600] : [85,70,60,55,50])[tier];
+    } else {
+      const ticks = Math.min(40, magnitude * 2);
+      if (selectedSpread < 0) {
+        cents = Math.round(ticks <= 5 ? 100 - 3 * ticks : 85 - (ticks - 5));
+      } else {
+        for (let i = 1; i < DOG_ANCHORS.length; i++) {
+          const [hi, high] = DOG_ANCHORS[i];
+          const [lo, low] = DOG_ANCHORS[i - 1];
+          if (ticks <= hi) {
+            cents = Math.round(low + (high - low) * (ticks - lo) / (hi - lo));
+            break;
+          }
+        }
+      }
+    }
+  }
+  return cents * (isCfp ? 2 : 1) / 100;
 }
 
 /** Push earns half the normal spread/total award (1.0 during CFP). */

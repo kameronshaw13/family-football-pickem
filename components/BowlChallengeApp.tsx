@@ -48,7 +48,7 @@ function bowlChoice(game: BowlGame, market: Choice["market"], side: Choice["side
   market, side, label,
   selected_line: market === "moneyline" ? 0 : market === "total" ? Number(game.bowl.total) : line,
   spread_at_pick: line,
-  potential_points: bowlPotentialPoints(market, line, game.bowl.phase === "cfp"),
+  potential_points: bowlPotentialPoints(market, line, game.bowl.phase === "cfp", Date.parse(game.commence_time) < Date.parse("2026-12-08T06:00:00Z")),
  };
 }
 function pickLabel(game:BowlGame,pick:BowlPick){
@@ -75,10 +75,11 @@ function BowlMatchup({ game, pick, saving, showDate, onChoice, onPreview, favori
 
  function marketCell(choice: Choice, label: string) {
   const chosen = pick?.market === choice.market && pick.side === choice.side;
-  return <button type="button" className="bowl-market-cell" aria-label={`${label} for ${choice.potential_points.toFixed(2)} points`}
+  const points = chosen && pick && (locked || pick.locked_at) ? Number(pick.potential_points) : choice.potential_points;
+  return <button type="button" className="bowl-market-cell" aria-label={`${label} for ${points.toFixed(2)} points`}
    aria-pressed={chosen} disabled={locked || Boolean(pick?.locked_at) || saving} onClick={() => onChoice(choice)}>
    <strong><NumericText text={choice.label} /></strong>
-   <small><NumericText text={`${choice.potential_points.toFixed(2)} pts`} /></small>
+   <small><NumericText text={`${points.toFixed(2)} pts`} /></small>
   </button>;
  }
 
