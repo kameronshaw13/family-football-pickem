@@ -34,7 +34,8 @@ jobs:
           NEXT_TELEMETRY_DISABLED: '1'
 
   mobile-layout:
-    runs-on: ubuntu-latest
+    # Playwright 1.51 supports Ubuntu 24.04; pin runner to prevent OS drift.
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
