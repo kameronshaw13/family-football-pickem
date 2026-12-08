@@ -74,3 +74,19 @@ test("side bet batch, presentation and lock enhancements share league/week looku
   assert.match(settings, /min-height: var\(--ui-rule-heading-height\)/);
   assert.match(read("components/SectionTabs.tsx"), /aria-pressed=\{value === item.id\}/);
 });
+
+ test("all matchup boards share the header shell and preview action", () => {
+  const header = read("components/BoardMatchupHeader.tsx");
+  assert.match(header, /game-head compact-game-head/);
+  assert.match(header, /game-time-group/);
+  assert.match(header, /matchup-preview-trigger/);
+  for (const path of ["components/PickemPickViews.tsx", "components/PickemSideBetViews.tsx", "components/BowlChallengeApp.tsx", "components/BasketballFeatured.tsx"]) {
+    const source = read(path);
+    assert.match(source, /<BoardMatchupHeader\b/);
+    assert.match(source, /<BoardPreviewButton\b/);
+  }
+  const sideBets = read("components/PickemSideBetViews.tsx");
+  assert.match(sideBets, /<BoardTeamIdentity\b/);
+  assert.match(sideBets, /<LivePeriodText\b/);
+  assert.match(read("app/ui-board-refinements.css"), /:is\(\.board-filter-row, \.side-bet-filter-row\)/);
+});

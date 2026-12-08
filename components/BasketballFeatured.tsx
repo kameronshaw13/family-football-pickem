@@ -8,6 +8,7 @@ import BoardDaySelector from "@/components/BoardDaySelector";
 import BoardLeagueSection from "@/components/BoardLeagueSection";
 import GameDetailClose from "@/components/GameDetailClose";
 import MatchupCardFrame from "@/components/MatchupCardFrame";
+import BoardMatchupHeader, { BoardPreviewButton } from "@/components/BoardMatchupHeader";
 import BasketballMatchupPreview from "@/components/BasketballMatchupPreview";
 import NumericText from "@/components/NumericText";
 import { BoardTeamIdentity, LivePeriodText, matchupSeparator, timeText } from "@/components/PickemPresentationShared";
@@ -36,10 +37,10 @@ function featuredGameDate(iso: string) {
 function FeaturedGameHeader({ game, onPreview }: { game: Game; onPreview: () => void }) {
  const final = isFinalGame(game);
  const live = !final && (game.live_state === "in" || Date.now() >= Date.parse(game.commence_time));
- return <div className="game-head compact-game-head">
-  <div className="game-time-group">{final ? <span className="game-final-status">Final</span> : live ? <span className="game-live-status"><LivePeriodText game={game}/></span> : <span className="game-time"><NumericText text={featuredGameDate(game.commence_time)} /></span>}{game.neutral_site && <span className="game-neutral-site">Neutral</span>}</div>
-  <div className="matchup-preview-actions"><button type="button" className="matchup-preview-trigger game-tracker-trigger" onClick={onPreview}><span>{final || live ? "GameTracker" : "Matchup Preview"}</span></button></div>
- </div>;
+ return <BoardMatchupHeader neutral={game.neutral_site}
+  status={final ? <span className="game-final-status">Final</span> : live ? <span className="game-live-status"><LivePeriodText game={game}/></span> : <span className="game-time"><NumericText text={featuredGameDate(game.commence_time)} /></span>}
+  actions={<div className="matchup-preview-actions"><BoardPreviewButton tracking={final || live} onClick={onPreview} /></div>}
+ />;
 }
 function matchupName(game: Candidate) {
  return game.away_team + matchupSeparator(game) + game.home_team;

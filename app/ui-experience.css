@@ -267,7 +267,7 @@ html:not([data-theme="dark"]) .picks-panel.board-view .game-days.board-league-da
 /* Each Power 4/5, Group of 6 and basketball tier heading owns exactly one
    TOP rule. The preceding section's final row already suppresses its bottom
    border; keeping the rule on the label prevents both gaps and double lines. */
-.picks-panel .board-filter-row .context-select
+.picks-panel :is(.board-filter-row, .side-bet-filter-row) .context-select
   .custom-select-section:not(:first-child) > .custom-select-group-label {
   border-top: var(--ui-divider-row) !important;
 }

@@ -1721,7 +1721,7 @@ body.side-bet-batch-active .side-bet-game-card .team-row.picked-side:not(.batch-
 
 /* 2026-10-03: main Pick Board live-header separator dots.
    Both left and right now render the same separator markup and share this exact styling. */
-.matchup-card:not(.side-bet-game-card) .compact-game-head .live-header-dot {
+.matchup-card .compact-game-head .live-header-dot {
   margin-inline: 0.42em;
   background: currentColor;
   transform: translateY(0);
