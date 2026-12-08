@@ -229,11 +229,11 @@ html[data-theme="dark"] .theme-toggle button.active {
   transition: none;
   user-select: none;
   display: flex;
-  min-height: 39px;
+  min-height: var(--ui-rule-heading-height);
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 6px 9px;
+  padding: 6px var(--page-gutter);
   color: var(--ink);
   font-size: 11px;
   font-weight: 800;

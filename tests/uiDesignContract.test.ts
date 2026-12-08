@@ -61,3 +61,16 @@ test("side bet batch, presentation and lock enhancements share league/week looku
   assert.match(helper, /export function selectedWeekFromHeader\(/);
   assert.match(helper, /export function appSlugFromPath\(/);
 });
+
+ test("shared control dimensions use canonical foundation tokens", () => {
+  const foundations = read("app/ui-foundations.css");
+  const board = read("app/ui-board-refinements.css");
+  const experience = read("app/ui-experience.css");
+  const settings = read("app/ui-settings-base.css");
+  assert.match(foundations, /\.custom-select-option \{[^}]*height: var\(--ui-menu-option-height\)/);
+  assert.match(board, /height: var\(--ui-league-heading-height\)/);
+  assert.match(experience, /min-height: var\(--ui-day-height\)/);
+  assert.match(experience, /flex-basis: var\(--ui-day-width-narrow\)/);
+  assert.match(settings, /min-height: var\(--ui-rule-heading-height\)/);
+  assert.match(read("components/SectionTabs.tsx"), /aria-pressed=\{value === item.id\}/);
+});

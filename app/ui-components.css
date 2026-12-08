@@ -51,10 +51,7 @@
 
 /* Conference options, including ALL CONF., are explicitly fixed to the same
    38px selectable cell height. */
-.context-select .custom-select-option {
-  height: 38px;
-  min-height: 38px;
-}
+
 
 /* Conference section labels remain distinct without changing any row height.
    The divider above Power 4 / Group of 6 is painted by the final option in the

@@ -174,25 +174,25 @@ html:not([data-theme="dark"]) .picks-panel.board-view .game-days.board-league-da
 }
 .picks-panel > .picks-top-controls { position: relative; z-index: auto; }
 .picks-panel .board-league-group > .board-league-header {
-  top: calc(env(safe-area-inset-top) + var(--header-height) + 45px);
+  top: calc(env(safe-area-inset-top) + var(--header-height) + var(--ui-board-tab-height));
 }
 .picks-panel .board-day-selector > button {
-  flex: 0 0 92px;
-  min-height: 51px;
+  flex: 0 0 var(--ui-day-width);
+  min-height: var(--ui-day-height);
   padding-inline: 5px;
   padding-bottom: 0;
 }
 .picks-panel .board-day-selector {
-  padding-inline: max(var(--page-gutter), calc(50% - 46px));
-  scroll-padding-inline: max(var(--page-gutter), calc(50% - 46px));
-  min-height: 51px;
+  padding-inline: max(var(--page-gutter), calc(50% - (var(--ui-day-width) / 2)));
+  scroll-padding-inline: max(var(--page-gutter), calc(50% - (var(--ui-day-width) / 2)));
+  min-height: var(--ui-day-height);
   border-bottom: var(--ui-divider-row) !important;
 }
 @media (max-width: 380px) {
-  .picks-panel .board-day-selector > button { flex-basis: 88px; }
+  .picks-panel .board-day-selector > button { flex-basis: var(--ui-day-width-narrow); }
   .picks-panel .board-day-selector {
-    padding-inline: max(var(--page-gutter), calc(50% - 44px));
-    scroll-padding-inline: max(var(--page-gutter), calc(50% - 44px));
+    padding-inline: max(var(--page-gutter), calc(50% - (var(--ui-day-width-narrow) / 2)));
+    scroll-padding-inline: max(var(--page-gutter), calc(50% - (var(--ui-day-width-narrow) / 2)));
   }
 }
 
