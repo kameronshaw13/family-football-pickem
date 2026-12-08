@@ -87,3 +87,7 @@ Pick Board, Side Bets, Bowl Challenge and Games of the Week use BoardMatchupHead
 ## Phase 3: card and standings presentation
 
 PickCardRow owns the title, market, metadata and result slots for editable picks, league cards and bank weekly results. Preserve existing DOM hooks for manual lock and no-submission rows; read-only rows must not gain editable actions. Bowl Challenge read-only cards use the same league-row geometry. Shared card section headers use 32px; keep full-width row and section dividers. Center season and bank headings, keep weekly headings left aligned, and align standings numerical values with their column labels. Do not change sorting, saved terms, bank computations, scores or grading in a presentation pass.
+
+## Phase 4: detail chrome
+
+Football and basketball GameTracker and CFB/NFL/CBB/NBA Matchup Preview use GameDetailHeader and GameDetailTabs. The header retains the existing close control and dismissal logic. Each screen keeps its own data, tab order, selected tab and scroll reset. GameDetailTeamSelector and GameDetailTeamStats share the box-score presentation; missing stat values are displayed as a dash. Detail navigation uses the existing 49px/47px responsive dimensions; internal controls retain 37px/39px and comparison rows 43px. Preserve team logos, player data, shot charts, play-by-play, win probability, scoreboards and overlay boundaries.

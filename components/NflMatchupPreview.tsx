@@ -9,7 +9,7 @@ import Image from "@/components/TeamImage";
 import { createPortal } from "react-dom";
 import { LoaderCircle } from "lucide-react";
 import MatchupResultMark from "@/components/MatchupResultMark";
-import GameDetailClose from "@/components/GameDetailClose";
+import { GameDetailHeader, GameDetailTabs } from "@/components/GameDetailPresentation";
 import type { Game } from "@/lib/types";
 import type { NflMatchupHistory, NflMatchupPayload, NflMatchupTeam } from "@/lib/nflMatchup";
 import { createAsyncCache } from "@/lib/asyncCache";
@@ -306,13 +306,7 @@ export default function NflMatchupPreview({ game, onClose }: { game: Game; onClo
 
   return createPortal(<div className="matchup-preview-backdrop" onClick={event => { if (event.target === event.currentTarget) closeWithMotion(); }}>
     <section ref={sheet} className="matchup-preview-sheet" role="dialog" aria-modal="false" aria-label={`${away}${game.neutral_site ? " vs " : " at "}${home} NFL matchup preview`}>
-      <header className="matchup-preview-header">
-        <div className="matchup-detail-title">
-
-          <strong>{away}{game.neutral_site ? " vs " : " at "}{home}</strong>
-        </div>
-        <GameDetailClose onClose={closeWithMotion} label="Close matchup preview" />
-      </header>
+      <GameDetailHeader kind="preview" title={`${away}${game.neutral_site ? " vs " : " at "}${home}`} onClose={closeWithMotion} />
       <div className="matchup-preview-hero">
         <MatchupTipoff commenceTime={game.commence_time} />
         {(["away", "home"] as const).map(side => <div className="matchup-preview-team" key={side}>
@@ -323,7 +317,7 @@ export default function NflMatchupPreview({ game, onClose }: { game: Game; onClo
         </div>)}
         <span className="matchup-center-at" aria-hidden="true">{game.neutral_site ? "VS" : "AT"}</span>
       </div>
-      <nav className="matchup-preview-tabs has-line-movement" aria-label="NFL matchup sections">{tabs.map(([id, label]) => <button type="button" key={id} aria-current={tab === id ? "page" : undefined} className={tab === id ? "active" : ""} onClick={() => { setTab(id); sheet.current?.querySelector(".matchup-preview-scroll")?.scrollTo(0, 0); }}>{label}</button>)}</nav>
+      <GameDetailTabs className="matchup-preview-tabs has-line-movement" label="NFL matchup sections" items={tabs} value={tab} onChange={id => { setTab(id); sheet.current?.querySelector(".matchup-preview-scroll")?.scrollTo(0, 0); }} />
       <div className="matchup-preview-scroll">
         {tab === "movement" && <LineMovement game={game} />}
         {tab !== "movement" && error && <div className="matchup-empty-copy" role="alert"><p>{error}</p><button type="button" onClick={() => setRetry(value => value + 1)}>Try again</button></div>}

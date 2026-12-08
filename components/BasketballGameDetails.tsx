@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import Image from "@/components/TeamImage";
 import { LoaderCircle } from "lucide-react";
-import GameDetailClose from "@/components/GameDetailClose";
+import { GameDetailHeader, GameDetailTabs, GameDetailTeamSelector, GameDetailTeamStats } from "@/components/GameDetailPresentation";
 import BasketballShotChart from "@/components/BasketballShotChart";
 import BasketballLiveCourt, { BasketballScoreFlow, BasketballWinProbability } from "@/components/BasketballLiveCourt";
 import type { Game } from "@/lib/types";
@@ -180,12 +180,12 @@ export default function BasketballGameDetails({ game, onClose }: { game: Game; o
     : null;
   const homeSpread = isInactiveBasketballEvent(game.event_status) ? null : boardHomeSpread ?? payload?.homeSpread ?? null;
   const tabs: [Tab, string][] = [["scoring", "Scoring"], ...(!completed ? [["live", "Live"] as [Tab, string]] : []), ["plays", "Plays"], ["box", "Box Score"]];
-  const teamStats = payload && <section className="game-tracker-team-stats" aria-label="Team statistics comparison">{payload.stats.map(row => <div className="game-tracker-stat-row" key={row.label}><strong aria-label={`${names.away} ${row.label}: ${row.away}`}>{row.away}</strong><span>{row.label}</span><strong aria-label={`${names.home} ${row.label}: ${row.home}`}>{row.home}</strong></div>)}</section>;
+  const teamStats = payload && <GameDetailTeamStats rows={payload.stats} away={names.away} home={names.home} />;
 
   return createPortal(<div className="game-tracker-backdrop" onClick={event => { if (event.target === event.currentTarget) close(); }}>
     <section ref={sheet} className="game-tracker-sheet basketball-details basketball-game-tracker" role="dialog" aria-modal="false" aria-label={`${names.away}${game.neutral_site ? " vs " : " at "}${names.home} GameTracker`}>
       <TrackerHeaderLogoFilter />
-      <header className="game-tracker-header"><div className="game-detail-title"><strong>{names.away}{game.neutral_site ? " vs " : " at "}{names.home}</strong></div><GameDetailClose onClose={close} label="Close GameTracker" /></header>
+      <GameDetailHeader kind="tracker" title={`${names.away}${game.neutral_site ? " vs " : " at "}${names.home}`} onClose={close} />
       <div className={`game-tracker-scoreboard ${completed ? "basketball-final-scoreboard" : !pregame ? "basketball-live-scoreboard" : ""}`}><div className="game-tracker-scoreboard-grid">
         {(["away", "home"] as const).map(side => {
           const colors = side === "away" ? awayColors : homeColors;
@@ -233,9 +233,11 @@ export default function BasketballGameDetails({ game, onClose }: { game: Game; o
           {completed ? <strong>FINAL</strong> : pregame ? <><span>TIPOFF</span><strong className="basketball-tipoff-time">{new Date(game.commence_time).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" })}</strong><small>CT</small></> : <><div className="basketball-live-clock"><span className="game-tracker-center-period">{basketballPeriod(payload?.status.period || 1)}</span><strong className="game-tracker-center-clock">{payload?.status.clock || game.live_status?.match(/\d{1,2}:\d{2}/)?.[0] || "—"}</strong></div></>}
         </div>
       </div></div>
-      <nav className="game-tracker-tabs tracker-primary-tabs" aria-label="Basketball game sections"><button type="button" className={tab !== "box" ? "active" : ""} aria-current={tab !== "box" ? "page" : undefined} onClick={() => { setTab(completed ? "scoring" : "live"); scrollArea.current?.scrollTo(0, 0); }}>GameTracker</button><button type="button" className={tab === "box" ? "active" : ""} aria-current={tab === "box" ? "page" : undefined} onClick={() => { setTab("box"); scrollArea.current?.scrollTo(0, 0); }}>Box Score</button></nav>
+      <GameDetailTabs className="game-tracker-tabs tracker-primary-tabs" label="Basketball game sections"
+        items={[["tracker", "GameTracker"], ["box", "Box Score"]] as const} value={tab === "box" ? "box" : "tracker"}
+        onChange={id => { setTab(id === "box" ? "box" : completed ? "scoring" : "live"); scrollArea.current?.scrollTo(0, 0); }} />
       <div ref={scrollArea} className="game-tracker-scroll">
-        {tab !== "box" && <nav className="tracker-inner-switch" aria-label="Basketball GameTracker views">{tabs.filter(([id]) => id !== "box").map(([id,label]) => <button type="button" key={id} className={tab === id ? "active" : ""} aria-pressed={tab === id} onClick={() => { setTab(id); scrollArea.current?.scrollTo(0, 0); }}>{label}</button>)}</nav>}
+        {tab !== "box" && <GameDetailTabs className="tracker-inner-switch" label="Basketball GameTracker views" items={tabs.filter(([id]) => id !== "box")} value={tab} pressed onChange={id => { setTab(id); scrollArea.current?.scrollTo(0, 0); }} />}
         {!payload && !error && <div className="game-tracker-loading" role="status"><LoaderCircle size={22} /><span>Loading game…</span></div>}
         {error && <div className="game-tracker-empty" role="alert"><p>{error}</p><button type="button" onClick={() => setRetry(value => value + 1)}>Try again</button></div>}
         {payload && tab === "live" && <BasketballLiveCourt shots={payload.shots || []} plays={payload.plays || []} possessionSide={payload.liveState?.possessionSide || null} latestAction={payload.liveState?.latestAction || null} away={names.away} home={names.home}
@@ -250,7 +252,9 @@ export default function BasketballGameDetails({ game, onClose }: { game: Game; o
           {group.plays.map((play, index) => <div className="basketball-play" key={play.id}><span className="basketball-play-action-logo">{play.side && logos[play.side] && <Image unoptimized src={logos[play.side]!} alt={names[play.side]} width={23} height={23} />}</span><p><time>{play.clock},</time> {playTextWithoutDuplicateClock(play.text, play.clock)}</p>{scoreChanged(play, group.plays[index + (completed ? -1 : 1)]) && <div className="basketball-period-scores basketball-play-score" aria-label={`${names.away} ${play.awayScore ?? "—"}, ${names.home} ${play.homeScore ?? "—"}`}>{(["away", "home"] as const).map(side => <span className="basketball-play-team-score" key={side}><strong>{side === "away" ? play.awayScore ?? "—" : play.homeScore ?? "—"}</strong></span>)}</div>}</div>)}
         </section>)}</div>}
         {payload && tab === "box" && <div className="game-tracker-box"><BasketballLineScore plays={payload.plays || []} college={game.league === "CBB"} names={scoreNames} logos={logos} finalScores={scores} />
-          <div className="game-tracker-box-selector" role="group" aria-label="Box score team">{(["away", "all", "home"] as const).map(side => <button type="button" key={side} className={boxTeam === side ? "active" : ""} aria-pressed={boxTeam === side} onClick={() => setBoxTeam(side)}>{side === "all" ? "Team" : <>{logos[side] && <Image unoptimized src={logos[side]!} alt="" width={20} height={20} />}<TrackerTeamLabel full={scoreNames[side]} short={teamAbbreviatedName(game.league, game[`${side}_team`])} /></>}</button>)}</div>
+          <GameDetailTeamSelector value={boxTeam} onChange={setBoxTeam} label="Box score team"
+            away={<>{logos.away && <Image unoptimized src={logos.away} alt="" width={20} height={20} />}<TrackerTeamLabel full={scoreNames.away} short={teamAbbreviatedName(game.league, game.away_team)} /></>}
+            home={<>{logos.home && <Image unoptimized src={logos.home} alt="" width={20} height={20} />}<TrackerTeamLabel full={scoreNames.home} short={teamAbbreviatedName(game.league, game.home_team)} /></>} />
           {boxTeam === "all" && (payload.stats.length > 0 ? teamStats : <p className="game-tracker-empty">Team statistics will appear when available.</p>)}
           {boxTeam !== "all" && !payload.players.length && <p className="game-tracker-empty">Box scores appear when available.</p>}
           {payload.players.filter(team => boxTeam !== "all" && team.side === boxTeam).map(team => <div key={team.id} className="game-tracker-team-box basketball-team-box">

@@ -9,7 +9,7 @@ import Image from "@/components/TeamImage";
 import { createPortal } from "react-dom";
 import { LoaderCircle } from "lucide-react";
 import MatchupResultMark from "@/components/MatchupResultMark";
-import GameDetailClose from "@/components/GameDetailClose";
+import { GameDetailHeader, GameDetailTabs } from "@/components/GameDetailPresentation";
 import type { Game } from "@/lib/types";
 import type { MatchupPayload, MatchupTeam, MatchupHistory } from "@/lib/cfbMatchup";
 import { createAsyncCache } from "@/lib/asyncCache";
@@ -282,19 +282,13 @@ export default function MatchupPreview({ game, onClose }: { game: Game; onClose:
   const tabs: Array<[Tab, string]> = [["matchup", "Analytics"], ["form", "Form"], ["history", "History"], ["movement", "Line Movement"]];
   return createPortal(<div className="matchup-preview-backdrop" onClick={event => { if (event.target === event.currentTarget) closeWithMotion(); }}>
     <section ref={sheet} className="matchup-preview-sheet" role="dialog" aria-modal="false" aria-label={`${away}${game.neutral_site ? " vs " : " at "}${home} matchup preview`}>
-      <header className="matchup-preview-header">
-        <div className="matchup-detail-title">
-
-          <strong>{away}{game.neutral_site ? " vs " : " at "}{home}</strong>
-        </div>
-        <GameDetailClose onClose={closeWithMotion} label="Close matchup preview" />
-      </header>
+      <GameDetailHeader kind="preview" title={`${away}${game.neutral_site ? " vs " : " at "}${home}`} onClose={closeWithMotion} />
       <div className="matchup-preview-hero">
         <MatchupTipoff commenceTime={game.commence_time} />
         {(["away", "home"] as const).map(side => <div className="matchup-preview-team" key={side}><Logo src={side === "away" ? game.away_logo_url : game.home_logo_url} size={46} /><strong>{game[`${side}_rank`] != null && <small className="matchup-team-rank">#{game[`${side}_rank`]} </small>}{side === "away" ? away : home}</strong><span>{payload?.teams[side].resultsAvailable ? <RecordValue wins={payload.teams[side].record.wins} losses={payload.teams[side].record.losses} /> : "—"}{normalizeSpreadForSelectedTeam(side === "away" ? game.away_team : game.home_team, game.current_spread_team, game.current_spread) != null && <b>{spreadText(normalizeSpreadForSelectedTeam(side === "away" ? game.away_team : game.home_team, game.current_spread_team, game.current_spread))}</b>}</span></div>)}
         <span className="matchup-center-at" aria-hidden="true">{game.neutral_site ? "VS" : "AT"}</span>
       </div>
-      <nav className="matchup-preview-tabs has-line-movement" aria-label="Matchup sections">{tabs.map(([id, label]) => <button type="button" key={id} aria-current={tab === id ? "page" : undefined} className={tab === id ? "active" : ""} onClick={() => { setTab(id); sheet.current?.querySelector(".matchup-preview-scroll")?.scrollTo(0, 0); }}>{label}</button>)}</nav>
+      <GameDetailTabs className="matchup-preview-tabs has-line-movement" label="Matchup sections" items={tabs} value={tab} onChange={id => { setTab(id); sheet.current?.querySelector(".matchup-preview-scroll")?.scrollTo(0, 0); }} />
       <div className="matchup-preview-scroll">
         {tab === "movement" && <LineMovement game={game} />}
         {tab !== "movement" && error && <div className="matchup-empty-copy" role="alert"><p>{error}</p><button type="button" onClick={() => setRetry(value => value + 1)}>Try again</button></div>}

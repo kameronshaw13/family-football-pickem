@@ -44,7 +44,8 @@ test("GameTracker and Player Profile close buttons share an actual component", (
   const profiles = read("components/PlayerProfiles.tsx");
   const tracker = read("components/GameTracker.tsx");
   assert.match(profiles, /<GameDetailClose\b/);
-  assert.match(tracker, /<GameDetailClose\b/);
+  assert.match(tracker, /<GameDetailHeader\b/);
+  assert.match(read("components/GameDetailPresentation.tsx"), /<GameDetailClose\b/);
 });
 
 test("side bet batch, presentation and lock enhancements share league/week lookup", () => {
@@ -101,4 +102,19 @@ test("side bet batch, presentation and lock enhancements share league/week looku
   assert.match(read("components/PickemStandingsViews.tsx"), /variant="bank"/);
   assert.match(read("components/BowlChallengeApp.tsx"), /variant=\{readOnly \? "league" : "mine"\}/);
   assert.match(read("app/ui-foundations.css"), /--ui-card-section-height: 32px/);
+});
+
+ test("all game detail screens share chrome without sharing data logic", () => {
+  const shared = read("components/GameDetailPresentation.tsx");
+  assert.match(shared, /<GameDetailClose\b/);
+  assert.match(shared, /aria-pressed/);
+  for (const path of ["components/GameTracker.tsx", "components/BasketballGameDetails.tsx", "components/MatchupPreview.tsx", "components/NflMatchupPreview.tsx", "components/BasketballMatchupPreview.tsx"]) {
+    const source = read(path);
+    assert.match(source, /<GameDetailHeader\b/);
+    assert.match(source, /<GameDetailTabs\b/);
+  }
+  for (const path of ["components/GameTracker.tsx", "components/BasketballGameDetails.tsx"]) {
+    assert.match(read(path), /<GameDetailTeamSelector\b/);
+    assert.match(read(path), /<GameDetailTeamStats\b/);
+  }
 });
