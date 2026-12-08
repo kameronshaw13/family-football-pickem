@@ -19,7 +19,7 @@ try {
     for (const theme of ["light", "dark"]) {
       const page = await browser.newPage({ viewport: { width, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
       try {
-        await page.setContent('<!doctype html><html data-theme="'+theme+'"><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>:root{--font-roboto-slab:Georgia}</style></head><body>'+fixture+'</body></html>');
+        await page.setContent('<!doctype html><html data-theme="'+theme+'"><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><style>:root{--font-roboto-slab:Georgia}</style></head><body>'+fixture+'</body></html>');
         for (const content of css) await page.addStyleTag({content});
         const before = await page.evaluate(() => {
           const nav = document.querySelector(".primary-nav");
@@ -27,11 +27,11 @@ try {
           const tabs = document.querySelector(".section-tabs");
           const league = document.querySelector(".board-league-header");
           const day = document.querySelector(".board-day-selector");
-          return {navBottom:nav.getBoundingClientRect().bottom,navPosition:getComputedStyle(nav).position,cols,tabHeight:tabs.getBoundingClientRect().height,leagueHeight:league.getBoundingClientRect().height,dayScrollable:day.scrollWidth>day.clientWidth,dayPosition:getComputedStyle(day).position};
+          return {viewportBottom:document.documentElement.clientHeight,innerHeight:window.innerHeight,visualScale:window.visualViewport?.scale,viewportWidth:document.documentElement.clientWidth,navBottom:nav.getBoundingClientRect().bottom,navPosition:getComputedStyle(nav).position,cols,tabHeight:tabs.getBoundingClientRect().height,leagueHeight:league.getBoundingClientRect().height,dayScrollable:day.scrollWidth>day.clientWidth,dayPosition:getComputedStyle(day).position};
         });
         await page.screenshot({path:path.join(output,"board-"+width+"-"+theme+".png")});
         assert.equal(before.navPosition,"fixed");
-        assert.ok(Math.abs(before.navBottom-844)<=1, JSON.stringify(before));
+        assert.ok(Math.abs(before.navBottom-before.viewportBottom)<=1, JSON.stringify(before));
         assert.ok(Math.max(...before.cols)-Math.min(...before.cols)<=1, JSON.stringify(before));
         assert.ok(before.cols.every(v=>v>0), JSON.stringify(before));
         assert.equal(before.tabHeight,45);
@@ -39,8 +39,8 @@ try {
         assert.equal(before.dayScrollable,true);
         assert.notEqual(before.dayPosition,"sticky");
         await page.evaluate(()=>window.scrollTo(0,500));
-        const after = await page.locator(".primary-nav").boundingBox();
-        assert.ok(after && Math.abs(after.y+after.height-844)<=1);
+        const after = await page.evaluate(() => ({ bottom:document.querySelector(".primary-nav").getBoundingClientRect().bottom, viewportBottom:document.documentElement.clientHeight }));
+        assert.ok(Math.abs(after.bottom-after.viewportBottom)<=1, JSON.stringify(after));
         await page.locator(".board-league-group > .game-list").evaluate(e=>{e.hidden=true;});
         assert.equal(await page.locator(".board-league-group > .game-list").isVisible(),false);
         console.log("PASS board CSS fixture", width, theme);
