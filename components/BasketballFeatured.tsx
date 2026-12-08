@@ -5,6 +5,7 @@ import { Check, ChevronRight, Vote } from "lucide-react";
 import { getClientSessionToken } from "@/lib/clientSession";
 import { cbbGameMatchesConference, type CbbConferenceMap } from "@/lib/cbbConferences";
 import BoardDaySelector from "@/components/BoardDaySelector";
+import BoardLeagueSection from "@/components/BoardLeagueSection";
 import GameDetailClose from "@/components/GameDetailClose";
 import MatchupCardFrame from "@/components/MatchupCardFrame";
 import BasketballMatchupPreview from "@/components/BasketballMatchupPreview";
@@ -96,6 +97,7 @@ export default function BasketballFeatured({ data, week, picks, games, onPick, o
   const sheet = dialog.current;
   if (!sheet || openWeek == null || previewGame) return;
   sheet.showModal();
+   sheet.querySelector<HTMLElement>("#featured-vote-title")?.focus({ preventScroll: true });
   const original = document.body.style.overflow;
   document.body.style.overflow = "hidden";
   return () => {
@@ -184,7 +186,7 @@ export default function BasketballFeatured({ data, week, picks, games, onPick, o
    onCancel={event => { event.preventDefault(); setActive(null); }}>
    <header className="player-profile-head">
     <GameDetailClose onClose={() => setActive(null)} label="Close voting" />
-    <div className="player-profile-head-copy"><h2 id="featured-vote-title">Week {ballot.week} Games of the Week</h2></div>
+    <div className="player-profile-head-copy"><h2 id="featured-vote-title" tabIndex={-1}>Week {ballot.week} Games of the Week</h2></div>
    </header>
    <div className="player-profile-content">
     <section className="panel picks-panel board-view featured-vote-board">
@@ -199,8 +201,10 @@ export default function BasketballFeatured({ data, week, picks, games, onPick, o
      </div>
      <div className="pick-board-content-surface">
       {visible.length === 0 && <div className="empty-state board-empty-state">No eligible games match these filters.</div>}
-      {visible.length > 0 && <div className="game-list">
-       {visible.map(game => {
+      {visible.length > 0 && <div className="game-days board-league-days">
+       {[{ label: "Selected Games", games: visible.filter(game => selected.includes(game.id)) }, { label: "Potential Games", games: visible.filter(game => !selected.includes(game.id)) }].map(section => <BoardLeagueSection key={section.label} league="CBB" label={section.label}>
+        {section.games.length === 0 && <div className="empty-state board-empty-state">{section.label === "Selected Games" ? "No games selected yet." : "No other eligible games."}</div>}
+        {section.games.map(game => {
         const checked = selected.includes(game.id);
         return <MatchupCardFrame className="featured-vote-game" key={game.id}>
          <FeaturedGameHeader game={game} onPreview={() => setPreviewGame(game)} />
@@ -216,11 +220,12 @@ export default function BasketballFeatured({ data, week, picks, games, onPick, o
          </button>
         </MatchupCardFrame>;
        })}
-      </div>}
-     </div>
-    </section>
-   </div>
-   <footer className="featured-vote-footer">
+        </BoardLeagueSection>)}
+       </div>}
+      </div>
+     </section>
+    </div>
+    <footer className="featured-vote-footer">
     {error && <div className="error-card" role="alert">{error}</div>}
     {success && <div className="notice-card" role="status">{success}</div>}
     <div className="featured-vote-actions">

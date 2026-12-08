@@ -75,11 +75,14 @@ function BowlMatchup({ game, pick, saving, showDate, onChoice, onPreview, favori
 
  function marketCell(choice: Choice, label: string) {
   const chosen = pick?.market === choice.market && pick.side === choice.side;
-  const points = chosen && pick && (locked || pick.locked_at) ? Number(pick.potential_points) : choice.potential_points;
+  const points = choice.potential_points;
+  const saved = chosen && pick && (locked || pick.locked_at) ? pick : null;
+  const lockedLabel = saved ? saved.market === "moneyline" ? formatLine(saved.spread_at_pick) : formatLine(saved.selected_line) : "";
   return <button type="button" className="bowl-market-cell" aria-label={`${label} for ${points.toFixed(2)} points`}
    aria-pressed={chosen} disabled={locked || Boolean(pick?.locked_at) || saving} onClick={() => onChoice(choice)}>
    <strong><NumericText text={choice.label} /></strong>
    <small><NumericText text={`${points.toFixed(2)} pts`} /></small>
+   {saved && <small className="locked-market-reference" title="Your locked line and potential points" aria-label={`Locked ${lockedLabel}, ${Number(saved.potential_points).toFixed(2)} points`}><NumericText text={`*${lockedLabel} · ${Number(saved.potential_points).toFixed(2)}`} /></small>}
   </button>;
  }
 
@@ -97,6 +100,7 @@ function BowlMatchup({ game, pick, saving, showDate, onChoice, onPreview, favori
     </button>
    </div>
   </div>
+  {game.bowl.label && game.bowl.label !== "Conference Championships" && <div className="bowl-event-name">{game.bowl.label}</div>}
   <div className="stacked-matchup" data-neutral-site={game.neutral_site || undefined} role="group" aria-label={matchup}>
    {(["away", "home"] as const).map(side => {
     const team = game[`${side}_team`];
@@ -322,7 +326,7 @@ export default function BowlChallengeApp(){
         {visiblePhases.length === 0 && favoriteGames.length === 0 ? <div className="empty-state board-empty-state bowl-board-empty">
          Games will appear when the official matchups are scheduled.
         </div> : <div className="game-days board-league-days">
-         {favoriteGames.length > 0 && <BoardLeagueSection league="Favorites" label="Favorites" favorite>{favoriteGames.map(game => renderGame(game,true))}</BoardLeagueSection>}
+         {favoriteGames.length > 0 && <BoardLeagueSection league="Favorites" label="Favorites" favorite>{favoriteGames.map(game => renderGame(game,false))}</BoardLeagueSection>}
          {visiblePhases.map(phase => <BoardLeagueSection key={phase.id} league={phase.tag} label={phase.name}>
            {phase.games.map(game => renderGame(game,false))}
          </BoardLeagueSection>)}

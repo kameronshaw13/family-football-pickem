@@ -815,5 +815,6 @@ html[data-theme="dark"] .basketball-shot-filters .game-tracker-box-selector butt
 
 
 
-.settings-panel .settings-hide-bet-history { display:inline-grid; place-items:center; width:44px; min-height:26px; margin:8px 0 0 var(--page-gutter); padding:0; border:var(--ui-divider-row); border-radius:var(--ui-radius-control); background:var(--panel); font-size:11px; }
+.settings-panel .settings-hide-bet-history { display:inline-flex; align-items:center; justify-content:center; width:44px; height:28px; min-height:28px; margin:8px 0 0 var(--page-gutter); padding:0; border:var(--ui-divider-row); border-radius:var(--ui-radius-control); background:var(--panel); font-size:11px; line-height:1; text-align:center; }
+.settings-panel .settings-hide-bet-history > strong { display:block; margin:0; padding:0; line-height:1; }
 .settings-panel .settings-hide-bet-history.active { color:var(--blue-dark); background:var(--blue-soft); }
