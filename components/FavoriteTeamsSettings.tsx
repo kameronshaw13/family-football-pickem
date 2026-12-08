@@ -1,6 +1,8 @@
 "use client";
+
+import { SettingsDetailSummary } from "@/components/SettingsPresentation";
 import { useMemo, useState } from "react";
-import { ChevronDown, Star } from "lucide-react";
+import { Star } from "lucide-react";
 import { getClientSessionToken } from "@/lib/clientSession";
 import MenuSelect from "@/components/MenuSelect";
 import TeamImage from "@/components/TeamImage";
@@ -34,13 +36,13 @@ export default function FavoriteTeamsSettings({ teams, games, onToggle }: { team
  },[games,directory,teams]);
  const selected = new Set(teams.map(t=>t.key));
  const shown = options.filter(t=>(group==="All"||t.league===group)&&t.name.toLowerCase().includes(search.trim().toLowerCase()));
- function row(t:FavoriteTeam) { return <button type="button" className="favorite-team-option" key={t.key} aria-pressed={selected.has(t.key)} onClick={()=>onToggle(t)}>{t.logo && <TeamImage src={t.logo} width={24} height={24} alt="" loading="lazy" unoptimized />}<span>{t.name}<small className="favorite-team-sport">{t.league}</small></span><Star size={17} fill={selected.has(t.key)?"#D4A72C":"none"} /></button>; }
+ function row(t:FavoriteTeam) { return <button type="button" className="favorite-team-option" key={t.key} aria-pressed={selected.has(t.key)} onClick={()=>onToggle(t)}><span className="favorite-team-logo" aria-hidden="true">{t.logo && <TeamImage src={t.logo} width={24} height={24} alt="" loading="lazy" unoptimized />}</span><span className="favorite-team-name">{t.name}<small className="favorite-team-sport">{t.league}</small></span><Star size={17} fill={selected.has(t.key)?"#D4A72C":"none"} /></button>; }
  return <details className="settings-card settings-detail favorite-teams-settings" onToggle={e=>{if(e.currentTarget.open)void load();}}>
-  <summary><span className="settings-leading-icon"><Star size={17}/></span><span className="settings-row-copy"><strong>Favorite Teams</strong><span>{teams.length} selected</span></span><ChevronDown className="settings-detail-chevron" size={17}/></summary>
+  <SettingsDetailSummary icon={<Star size={17} />} title="Favorite Teams" description={`${teams.length} selected`} />
   <div className="settings-detail-body favorite-teams-body">
    {teams.length>0&&<div className="favorite-team-selected">{teams.map(row)}</div>}
    <div className="favorite-team-filters"><input className="input" type="search" placeholder="Search teams" value={search} onChange={e=>setSearch(e.target.value)} aria-label="Search favorite teams"/><MenuSelect value={group} onChange={setGroup} ariaLabel="Filter favorite teams by sport" sections={[{options:["All","CFB","CBB","NFL","NBA"].map(value=>({value,label:value}))}]} /></div>
-   {loading&&<p className="muted">Loading teams…</p>}{error&&<p className="muted">{error}</p>}
+   {loading&&<p className="muted" role="status">Loading teams…</p>}{error&&<p className="muted" role="status">{error}</p>}
    <div className="favorite-team-options">{shown.length?shown.map(row):<p className="muted">No matching teams.</p>}</div>
   </div>
  </details>;

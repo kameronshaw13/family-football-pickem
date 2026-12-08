@@ -1,5 +1,7 @@
 "use client";
 
+import { SettingsRowIcon } from "@/components/SettingsPresentation";
+
 import { useEffect, useState } from "react";
 import { Bell, BellOff, LoaderCircle } from "lucide-react";
 import type { AppSlug } from "@/lib/rulePresentation";
@@ -194,7 +196,7 @@ export default function PushNotificationControls({ appSlug: explicitAppSlug, onC
   const unavailable = ["unsupported", "needs-home-screen", "not-configured", "denied"].includes(state);
 
   return <section className="notification-settings" aria-labelledby="notification-settings-title">
-    {compactRow && <div className="settings-leading-icon"><Bell size={17} /></div>}
+    {compactRow && <SettingsRowIcon><Bell size={17} /></SettingsRowIcon>}
     <div className="notification-settings-copy">
       <div className="notification-settings-heading">{!compactRow && <Bell size={17} />}<strong id="notification-settings-title">Push Notifications</strong></div>
       {helper && <p>{helper}</p>}

@@ -383,7 +383,6 @@ html:not([data-theme="dark"]) .picks-panel .game-card:not(.locked-out):not(.clos
   background: var(--panel);
   cursor: pointer;
 }
-.settings-panel .settings-league-default.active { color: #a77b10; }
 .settings-panel .settings-league-default:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
 
 

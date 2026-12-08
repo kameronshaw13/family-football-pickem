@@ -26,6 +26,11 @@
   --ui-day-width: 92px;
   --ui-day-width-narrow: 88px;
   --ui-rule-heading-height: 39px;
+  --ui-settings-row-height: 58px;
+  --ui-settings-league-row-height: 49px;
+  --ui-settings-favorite-row-height: 40px;
+  --ui-settings-icon-slot: 32px;
+  --ui-settings-icon-size: 30px;
   /* Canonical application spacing scale. Existing --space-* names remain aliases. */
   --ui-space-1: 4px;
   --ui-space-2: 8px;

@@ -1,5 +1,7 @@
 "use client";
 
+import { SettingsRowCopy, SettingsRowIcon } from "@/components/SettingsPresentation";
+
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -127,7 +129,7 @@ export default function LeagueSwitcher({ activeSlug, selectedSlug, onSelect }: {
   return <div className="settings-section settings-league-switcher">
     <h3>My Leagues</h3>
     <div className="settings-card">
-      <div className="settings-row-heading"><div className="settings-leading-icon"><Layers3 size={17} /></div><div className="settings-row-copy"><strong>Switch League</strong><span>Tap to switch. Star the league you want to see when you open the app.</span></div></div>
+      <div className="settings-row-heading"><SettingsRowIcon><Layers3 size={17} /></SettingsRowIcon><SettingsRowCopy title="Switch League" description="Tap to switch. Star the league you want to see when you open the app." /></div>
       {[...(leagues || [])].sort((a,b) => ["shaw-family","other-family","friends","friends-basketball","bowl-challenge"].indexOf(a.slug) - ["shaw-family","other-family","friends","friends-basketball","bowl-challenge"].indexOf(b.slug)).map((league) => <div className="settings-league-preference-row" key={league.slug}>
         <button type="button" onClick={() => selectLeague(league)} aria-pressed={league.slug === selectedSlug} className={`settings-league-link ${league.slug === selectedSlug ? "active" : ""}`}>
           <span className={`settings-league-sport-mark ${league.sport.toLowerCase()}`} aria-hidden="true"><Image src={league.sport === "Basketball" ? "/league-basketball-orange.png" : "/league-football-brown.png"} alt="" width={22} height={22} unoptimized /></span><strong>{league.name}</strong>{league.slug === selectedSlug ? <><small>Selected</small><Check size={16} /></> : <ChevronRight size={17} />}
@@ -135,7 +137,7 @@ export default function LeagueSwitcher({ activeSlug, selectedSlug, onSelect }: {
         <button type="button" className={`settings-league-default ${defaultSlug === league.slug ? "active" : ""}`} disabled={savingDefault} aria-label={`Set ${league.name} as default opening league`} aria-pressed={defaultSlug === league.slug} title={defaultSlug === league.slug ? "Default opening league" : "Set as default"} onClick={() => chooseDefault(league)}><Star size={18} strokeWidth={2} fill={defaultSlug === league.slug ? "#D4A72C" : "none"} /></button>
       </div>)}
       {defaultSaveError && <p className="settings-league-loading" role="alert">{defaultSaveError}</p>}
-      {!leagues && <div className="settings-league-loading">Loading leagues…</div>}
+      {!leagues && <div className="settings-league-loading" role="status">Loading leagues…</div>}
     </div>
   </div>;
 }

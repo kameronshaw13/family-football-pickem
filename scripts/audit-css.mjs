@@ -407,6 +407,8 @@ const canonicalTokens = {
   "--ui-detail-tab-height": "49px", "--ui-detail-tab-height-narrow": "47px",
   "--ui-detail-inner-control-height": "37px", "--ui-detail-team-control-height": "39px",
   "--ui-detail-stat-height": "43px",
+  "--ui-settings-row-height": "58px", "--ui-settings-league-row-height": "49px",
+  "--ui-settings-favorite-row-height": "40px", "--ui-settings-icon-slot": "32px", "--ui-settings-icon-size": "30px",
   "--ui-divider-row": "1px solid var(--line)",
   "--ui-divider-section": "1px solid var(--line-strong)",
   "--ui-radius-flat": "0", "--ui-radius-label": "2px", "--ui-radius-action": "4px",

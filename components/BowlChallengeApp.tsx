@@ -1,4 +1,6 @@
 "use client";
+
+import { SettingsDetailSummary } from "@/components/SettingsPresentation";
 import {useCallback,useEffect,useMemo,useRef,useState} from "react";
 import { ChevronDown, Lock, ScrollText, Star, X } from "lucide-react";
 import {useRouter,useSearchParams} from "next/navigation";
@@ -360,7 +362,7 @@ export default function BowlChallengeApp(){
       </div>
      </section>}
      {board && tab === "settings" && <SettingsPanel appSlug="bowl-challenge" currentUser={board.profile || {id:board.profileId,username:"",display_name:board.standings.find(p=>p.id===board.profileId)?.name || "Player"}} leagueName="Just Cover Bowl Challenge" rules={ruleSections("bowl-challenge")} rulesLoading={false} loginPath="/bowl-challenge/login" onCountsChanged={()=>{}} hideAcceptedBets={false} onHideAcceptedBetsChange={()=>{}} selectedLeagueSlug="bowl-challenge" onLeagueSelect={onLeagueSelect} favoriteTeams={favorites.teams} favoriteTeamGames={games} onFavoriteTeamToggle={favorites.toggleTeam} leagueExtra={<details className="settings-card settings-detail">
-        <summary><span className="settings-leading-icon"><ScrollText size={17} /></span><span className="settings-row-copy"><strong>National Championship Tiebreaker</strong></span><ChevronDown className="settings-detail-chevron" size={17} /></summary>
+        <SettingsDetailSummary icon={<ScrollText size={17} />} title="National Championship Tiebreaker" />
         <div className="settings-detail-body bowl-tiebreak-body"><label htmlFor="bowl-tiebreak">Predicted combined final score</label>
          <div className="bowl-tiebreak"><input id="bowl-tiebreak" className="input" type="number" min="0" max="250" value={tiebreak} onChange={e => setTiebreak(e.target.value)} />
           <button type="button" className="btn" disabled={savingTiebreak || tiebreak === ""} onClick={() => void saveTiebreak()}>Save</button></div>
