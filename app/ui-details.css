@@ -1180,9 +1180,9 @@ html[data-theme="dark"] .primary-nav {
 }
 /* Shared controls: a 48px tap target, one row, never a shifting pill. */
 .game-tracker-tabs,.matchup-preview-tabs,.matchup-preview-tabs.has-model-tab {
-  height:49px;
-  min-height:49px;
-  flex-basis:49px;
+  height:var(--ui-detail-tab-height);
+  min-height:var(--ui-detail-tab-height);
+  flex-basis:var(--ui-detail-tab-height);
   padding:0 11px;
   border-bottom:var(--ui-divider-row);
   background:var(--panel);
@@ -1190,8 +1190,8 @@ html[data-theme="dark"] .primary-nav {
 .game-tracker-tabs button,.matchup-preview-tabs button {
   display:grid;
   box-sizing:border-box;
-  height:48px;
-  min-height:48px;
+  height:calc(var(--ui-detail-tab-height) - 1px);
+  min-height:calc(var(--ui-detail-tab-height) - 1px);
   padding:var(--ui-space-1) 3px 0;
   place-items:center;
   border-bottom:3px solid transparent;
@@ -1676,8 +1676,8 @@ html[data-theme="dark"] .primary-nav {
  .game-tracker-header,.matchup-preview-header {height:54px;min-height:54px;flex-basis:54px;}
  .game-tracker-scoreboard-grid {min-height:112px;padding-block:9px;}
  .matchup-preview-hero {height:auto;min-height:136px;flex-basis:auto;}
- .game-tracker-tabs,.matchup-preview-tabs {height:47px;min-height:47px;flex-basis:47px;}
- .game-tracker-tabs button,.matchup-preview-tabs button {min-height:46px;height:46px;}
+ .game-tracker-tabs,.matchup-preview-tabs {height:var(--ui-detail-tab-height-narrow);min-height:var(--ui-detail-tab-height-narrow);flex-basis:var(--ui-detail-tab-height-narrow);}
+ .game-tracker-tabs button,.matchup-preview-tabs button {min-height:calc(var(--ui-detail-tab-height-narrow) - 1px);height:calc(var(--ui-detail-tab-height-narrow) - 1px);}
 }
 @media(prefers-reduced-motion:reduce) {
  .game-tracker-sheet,.matchup-preview-sheet {scroll-behavior:auto;}

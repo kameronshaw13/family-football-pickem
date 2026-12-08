@@ -9,7 +9,7 @@ import { Fragment, useEffect, useRef, useState, type CSSProperties } from "react
 import Image from "@/components/TeamImage";
 import { createPortal } from "react-dom";
 import { ChevronDown, LoaderCircle } from "lucide-react";
-import GameDetailClose from "@/components/GameDetailClose";
+import { GameDetailHeader, GameDetailTabs, GameDetailTeamSelector, GameDetailTeamStats } from "@/components/GameDetailPresentation";
 import type { Game } from "@/lib/types";
 import type { AppSlug } from "@/lib/rulePresentation";
 import { teamDisplayName, teamAbbreviatedName } from "@/lib/teamNames";
@@ -568,13 +568,7 @@ function TeamStats({ payload }: { payload: TrackerPayload }) {
   const awayLabel = payload.league === "NFL" ? (payload.teams.away.shortName || "Away") : teamDisplayName("CFB", payload.teams.away.name || payload.teams.away.shortName || "Away");
   const homeLabel = payload.league === "NFL" ? (payload.teams.home.shortName || "Home") : teamDisplayName("CFB", payload.teams.home.name || payload.teams.home.shortName || "Home");
 
-  return <section className="game-tracker-team-stats" aria-label="Team box score comparison">
-    {payload.teamStats.length ? payload.teamStats.map((stat) => <div className="game-tracker-stat-row" key={stat.label}>
-      <strong aria-label={`${awayLabel} ${stat.label}: ${stat.away}`}>{stat.away}</strong>
-      <span>{stat.label}</span>
-      <strong aria-label={`${homeLabel} ${stat.label}: ${stat.home}`}>{stat.home}</strong>
-    </div>) : <p className="game-tracker-empty">Team statistics will appear when available.</p>}
-  </section>;
+  return <GameDetailTeamStats rows={payload.teamStats} away={awayLabel} home={homeLabel} label="Team box score comparison" />;
 }
 
 function compactPlayerName(name: string) {
@@ -702,11 +696,7 @@ function BoxScore({ payload }: { payload: TrackerPayload }) {
 
   return <div className="game-tracker-box">
     <FootballLineScore payload={payload} />
-    <div className="game-tracker-box-selector" role="group" aria-label="Choose box score team">
-      <button type="button" className={view === "away" ? "active" : ""} aria-pressed={view === "away"} onClick={() => setView("away")}><TeamLogo src={payload.teams.away.logo} name={payload.teams.away.name} size={20} /><TrackerTeamLabel full={trackerInstitutionName(payload.league, payload.teams.away.name || payload.teams.away.shortName)} short={payload.teams.away.abbreviation || teamAbbreviatedName(payload.league, payload.teams.away.name)} /></button>
-      <button type="button" className={view === "all" ? "active" : ""} aria-pressed={view === "all"} onClick={() => setView("all")}>Team</button>
-      <button type="button" className={view === "home" ? "active" : ""} aria-pressed={view === "home"} onClick={() => setView("home")}><TeamLogo src={payload.teams.home.logo} name={payload.teams.home.name} size={20} /><TrackerTeamLabel full={trackerInstitutionName(payload.league, payload.teams.home.name || payload.teams.home.shortName)} short={payload.teams.home.abbreviation || teamAbbreviatedName(payload.league, payload.teams.home.name)} /></button>
-    </div>
+    <GameDetailTeamSelector value={view} onChange={setView} away={<><TeamLogo src={payload.teams.away.logo} name={payload.teams.away.name} size={20} /><TrackerTeamLabel full={trackerInstitutionName(payload.league, payload.teams.away.name || payload.teams.away.shortName)} short={payload.teams.away.abbreviation || teamAbbreviatedName(payload.league, payload.teams.away.name)} /></>} home={<><TeamLogo src={payload.teams.home.logo} name={payload.teams.home.name} size={20} /><TrackerTeamLabel full={trackerInstitutionName(payload.league, payload.teams.home.name || payload.teams.home.shortName)} short={payload.teams.home.abbreviation || teamAbbreviatedName(payload.league, payload.teams.home.name)} /></>} />
     {view === "all" ? <TeamStats payload={payload} /> : <TeamBox payload={payload} side={view} />}
   </div>;
 }
@@ -832,13 +822,7 @@ export default function GameTracker({ game, onClose, appSlug }: { game: Game; on
   return createPortal(<div className="game-tracker-backdrop" onClick={(event) => { if (event.target === event.currentTarget) closeWithMotion(); }}>
     <section ref={sheet} className="game-tracker-sheet football-game-tracker" role="dialog" aria-modal="false" aria-label={`${matchupHeader} GameTracker`}>
       <TrackerHeaderLogoFilter />
-      <header className="game-tracker-header">
-        <div className="game-detail-title">
-          
-          <strong>{matchupHeader}</strong>
-        </div>
-        <GameDetailClose onClose={closeWithMotion} label="Close GameTracker" />
-      </header>
+      <GameDetailHeader kind="tracker" title={matchupHeader} onClose={closeWithMotion} />
 
       <div className="game-tracker-scoreboard football-scoreboard">
         <div className="game-tracker-scoreboard-grid">
@@ -856,13 +840,12 @@ export default function GameTracker({ game, onClose, appSlug }: { game: Game; on
         </div>
       </div>
 
-      <nav className="game-tracker-tabs tracker-primary-tabs" aria-label="Football game sections">
-        <button type="button" className={tab !== "box" ? "active" : ""} aria-current={tab !== "box" ? "page" : undefined} onClick={() => { setTab(completed ? "scoring" : "live"); scrollArea.current?.scrollTo(0, 0); }}>GameTracker</button>
-        <button type="button" className={tab === "box" ? "active" : ""} aria-current={tab === "box" ? "page" : undefined} onClick={() => { setTab("box"); scrollArea.current?.scrollTo(0, 0); }}>Box Score</button>
-      </nav>
+      <GameDetailTabs className="game-tracker-tabs tracker-primary-tabs" label="Football game sections"
+        items={[["tracker", "GameTracker"], ["box", "Box Score"]] as const} value={tab === "box" ? "box" : "tracker"}
+        onChange={id => { setTab(id === "box" ? "box" : completed ? "scoring" : "live"); scrollArea.current?.scrollTo(0, 0); }} />
 
       <div ref={scrollArea} className={`game-tracker-scroll ${tab === "box" ? "box-score" : ""}`.trim()}>
-        {tab !== "box" && <nav className="tracker-inner-switch" aria-label="Football GameTracker views">{tabs.map(([id,label]) => <button type="button" key={id} className={tab === id ? "active" : ""} aria-pressed={tab === id} onClick={() => { setTab(id); scrollArea.current?.scrollTo(0, 0); }}>{label}</button>)}</nav>}
+        {tab !== "box" && <GameDetailTabs className="tracker-inner-switch" label="Football GameTracker views" items={tabs} value={tab} pressed onChange={id => { setTab(id); scrollArea.current?.scrollTo(0, 0); }} />}
         {!payload && !error && <div className="game-tracker-loading"><LoaderCircle size={22} /><span>Loading GameTracker…</span></div>}
         {error && !payload && <div className="game-tracker-empty" role="alert">{error}</div>}
         {payload && tab === "live" && <LiveField payload={payload} />}

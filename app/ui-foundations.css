@@ -81,6 +81,11 @@
   --matchup-section-divider: var(--line-strong);
   /* Shared details-sheet and notification geometry across every page. */
   --detail-header-height: 49px;
+  --ui-detail-tab-height: 49px;
+  --ui-detail-tab-height-narrow: 47px;
+  --ui-detail-inner-control-height: 37px;
+  --ui-detail-team-control-height: 39px;
+  --ui-detail-stat-height: 43px;
   --detail-header-surface: #fff;
   --detail-header-ink: #111;
   --notification-surface: #cf3f39;
