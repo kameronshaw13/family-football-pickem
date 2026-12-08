@@ -1082,13 +1082,14 @@ button.bowl-market-cell:enabled:active { background: var(--hover); }
 
 /* Shared favorite team settings and featured matchup boundaries. */
 .favorite-teams-body { padding: 0; }
-.favorite-team-filters { display:grid; grid-template-columns:minmax(0,1fr) 100px; gap:8px; padding:8px var(--page-gutter); border-bottom:var(--ui-divider-row); }
+.favorite-team-filters { display:grid; grid-template-columns:minmax(0,1fr) 104px; gap:var(--ui-space-2); padding:var(--ui-space-2) var(--page-gutter); align-items:center; border-bottom:var(--ui-divider-row); }
 .favorite-team-options { max-height:320px; overflow:auto; }
-.favorite-team-option { display:flex; width:100%; min-height:40px; gap:8px; align-items:center; padding:6px var(--page-gutter); border:0; border-bottom:var(--ui-divider-row); color:var(--ink); background:var(--panel); font:inherit; text-align:left; }
-.favorite-team-option > span { flex:1; }
-.favorite-team-option > img { object-fit:contain; }
+.favorite-team-option { display:flex; width:100%; min-height:var(--ui-settings-favorite-row-height); gap:var(--ui-space-2); align-items:center; padding:6px var(--page-gutter); border:0; border-bottom:var(--ui-divider-row); color:var(--ink); background:var(--panel); font:inherit; text-align:left; }
+.favorite-team-option > .favorite-team-name { flex:1; min-width:0; }
+.favorite-team-option > .favorite-team-logo { display:grid; width:24px; flex:0 0 24px; place-items:center; }
+.favorite-team-logo > img { object-fit:contain; }
+.favorite-team-option:focus-visible { outline:2px solid var(--blue); outline-offset:-2px; }
 .favorite-team-option > svg { flex:none; }
-.favorite-team-selected { border-bottom:var(--ui-divider-section); }
 .favorite-team-options > .muted, .favorite-teams-body > .muted { padding:8px var(--page-gutter); }
 .picks-panel .board-favorite-trigger:disabled { opacity:1; cursor:default; }
 .card-panel .featured-vote-entry { border:0; border-block:var(--ui-divider-section); box-shadow:none; margin-block:0; }
@@ -1100,11 +1101,9 @@ button.bowl-market-cell:enabled:active { background: var(--hover); }
 .card-panel .featured-required-section .game-card:last-child { border-bottom:0; }
 
 .favorite-teams-settings.settings-detail { overflow:visible; }
-.favorite-team-selected { border-bottom:0; }
 .favorite-team-selected .favorite-team-option:last-child { border-bottom:var(--ui-divider-row); }
-.favorite-team-filters { border-top:0; grid-template-columns:minmax(0,1fr) 104px; align-items:center; }
 .favorite-team-filters .custom-select { min-width:0; width:100%; }
-.favorite-team-filters .custom-select-trigger { min-height:40px; width:100%; }
+.favorite-team-filters .custom-select-trigger { min-height:var(--ui-settings-favorite-row-height); width:100%; }
 .favorite-team-filters .custom-select-menu { z-index:30; row-gap:0; background:var(--panel); }
 .featured-vote-dialog #featured-vote-title:focus { outline:none; }
 .featured-vote-board .board-league-group > .board-league-header { position:relative; top:auto; }

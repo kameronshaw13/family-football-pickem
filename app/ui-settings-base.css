@@ -43,16 +43,16 @@
 .settings-signout,
 .settings-detail > summary {
   display: grid;
-  min-height: 58px;
-  grid-template-columns: 32px minmax(0, 1fr) auto;
+  min-height: var(--ui-settings-row-height);
+  grid-template-columns: var(--ui-settings-icon-slot) minmax(0, 1fr) auto;
   align-items: center;
-  gap: 9px;
-  padding: var(--ui-space-2) 11px;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-2) var(--page-gutter);
 }
 .settings-leading-icon {
   display: grid;
-  width: 30px;
-  height: 30px;
+  width: var(--ui-settings-icon-size);
+  height: var(--ui-settings-icon-size);
   place-items: center;
   border-radius: var(--ui-radius-sm);
   color: var(--ink);
@@ -168,14 +168,14 @@ html[data-theme="dark"] .theme-toggle button.active {
 .settings-panel .notification-settings {
   position: static;
   display: grid;
-  grid-template-columns: 32px minmax(0, 1fr) auto;
-  min-height: 58px;
+  grid-template-columns: var(--ui-settings-icon-slot) minmax(0, 1fr) auto;
+  min-height: var(--ui-settings-row-height);
   align-items: center;
-  gap: 9px;
+  gap: var(--ui-space-2);
   width: 100%;
   margin: 0;
   margin-inline: 0;
-  padding: var(--ui-space-2) 11px;
+  padding: var(--ui-space-2) var(--page-gutter);
   border: 0;
   background: transparent;
 }
@@ -414,7 +414,8 @@ html[data-theme="dark"] .score-bug-team.outcome-loss .team-logo {
   .settings-profile-card,
   .settings-row-heading,
   .settings-signout,
-  .settings-detail > summary { padding-inline: 10px; }
+  .settings-detail > summary,
+  .settings-panel .notification-settings { padding-inline: 10px; }
   .settings-row-copy strong { font-size: 12.5px; }
 }
 
@@ -423,12 +424,9 @@ html[data-theme="dark"] .score-bug-team.outcome-loss .team-logo {
 /* Match profile and notification title typography; use shared menu styling. */
 .settings-panel .settings-profile-card .settings-row-copy strong,
 .settings-panel .notification-settings-heading strong { font-size:13px; font-weight:700; }
-.settings-panel .settings-favorite-mode { display:grid; grid-template-columns:minmax(0,1fr) minmax(110px,42%); gap:8px; align-items:center; padding:8px var(--page-gutter); overflow:visible; border-bottom:0; }
-.settings-favorite-mode .custom-select { min-width:0; }
-.settings-favorite-mode .custom-select-menu { z-index:30; }
+.settings-panel .settings-favorite-mode { display:grid; grid-template-columns:1fr; gap:var(--ui-space-2); align-items:center; padding:var(--ui-space-2) var(--page-gutter); overflow:visible; border-bottom:var(--ui-divider-row); }
 .settings-favorite-mode .settings-row-copy span { white-space:normal; }
 
-.settings-panel .settings-favorite-mode { grid-template-columns:1fr; gap:8px; }
 .settings-favorite-options { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
 .settings-favorite-options > button { min-height:34px; padding:4px 2px; border:var(--ui-divider-row); border-radius:var(--ui-radius-control); background:var(--panel); color:var(--muted); font:inherit; font-size:12px; font-weight:700; cursor:pointer; }
 .settings-favorite-options > button.active { background:var(--blue-soft); color:var(--blue-dark); border-color:var(--blue); }

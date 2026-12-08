@@ -91,3 +91,7 @@ PickCardRow owns the title, market, metadata and result slots for editable picks
 ## Phase 4: detail chrome
 
 Football and basketball GameTracker and CFB/NFL/CBB/NBA Matchup Preview use GameDetailHeader and GameDetailTabs. The header retains the existing close control and dismissal logic. Each screen keeps its own data, tab order, selected tab and scroll reset. GameDetailTeamSelector and GameDetailTeamStats share the box-score presentation; missing stat values are displayed as a dash. Detail navigation uses the existing 49px/47px responsive dimensions; internal controls retain 37px/39px and comparison rows 43px. Preserve team logos, player data, shot charts, play-by-play, win probability, scoreboards and overlay boundaries.
+
+## Phase 5: settings and preferences
+
+SettingsRowIcon, SettingsRowCopy and SettingsDetailSummary own the expandable row presentation and preserve native details controls. Profile, notifications, favorites, league rules, password and Bowl Challenge tiebreaker share the row alignment. Use canonical 58px standard rows, 49px league rows, 40px favorite rows and a fixed icon slot. Favorite team rows reserve a logo slot even when the logo is missing. Preserve the selected and default league, favorites, account actions, notification subscriptions and existing private visibility toggle behavior.

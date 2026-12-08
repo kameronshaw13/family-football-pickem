@@ -118,3 +118,13 @@ test("side bet batch, presentation and lock enhancements share league/week looku
     assert.match(read(path), /<GameDetailTeamStats\b/);
   }
 });
+
+ test("settings use shared row summary and control geometry", () => {
+  const shared = read("components/SettingsPresentation.tsx");
+  assert.match(shared, /<summary>/);
+  assert.match(shared, /settings-detail-chevron/);
+  for (const path of ["components/SettingsPanel.tsx", "components/FavoriteTeamsSettings.tsx", "components/BowlChallengeApp.tsx"]) assert.match(read(path), /<SettingsDetailSummary\b/);
+  for (const path of ["components/LeagueSwitcher.tsx", "components/PushNotificationControls.tsx"]) assert.match(read(path), /<SettingsRowIcon\b/);
+  assert.match(read("app/ui-settings-base.css"), /min-height: var\(--ui-settings-row-height\)/);
+  assert.match(read("components/FavoriteTeamsSettings.tsx"), /favorite-team-logo/);
+});

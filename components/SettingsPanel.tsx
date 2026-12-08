@@ -1,5 +1,7 @@
 "use client";
 
+import { SettingsDetailSummary, SettingsRowCopy, SettingsRowIcon } from "@/components/SettingsPresentation";
+
 import { useEffect, useState } from "react";
 import { ChevronDown, ChevronRight, KeyRound, LogOut, Moon, ScrollText, Sun, UserRound } from "lucide-react";
 import FavoriteTeamsSettings from "@/components/FavoriteTeamsSettings";
@@ -145,8 +147,8 @@ export default function SettingsPanel({
     <div className="settings-section">
       <h3>Profile</h3>
       <div className="settings-card settings-profile-card">
-        <div className="settings-leading-icon"><UserRound size={17} /></div>
-        <div className="settings-row-copy"><strong>{currentUser.display_name}</strong></div>
+        <SettingsRowIcon><UserRound size={17} /></SettingsRowIcon>
+        <SettingsRowCopy title={currentUser.display_name} />
         {appSlug !== "bowl-challenge" && <button
           type="button"
           className="settings-row-action player-profile-link"
@@ -157,7 +159,7 @@ export default function SettingsPanel({
       </div>
     </div>
 
-    {onFavoriteTeamToggle && <div className="settings-section"><h3>Favorites</h3>{onFavoriteModeChange && appSlug !== "bowl-challenge" && <div className="settings-card settings-favorite-mode"><div className="settings-row-copy"><strong>Automatic Favorites</strong><span>Choose which games to star automatically.</span></div><div className="settings-favorite-options" role="group" aria-label="Automatic favorites">{([{id:"picks",label:"Picks"},{id:"sidebets",label:"Side Bets"},{id:"teams",label:"Favorite Teams"}] as {id:FavoriteSource;label:string}[]).map(option => <button type="button" key={option.id} className={favoriteMode.includes(option.id) ? "active" : ""} aria-pressed={favoriteMode.includes(option.id)} onClick={() => onFavoriteModeChange(favoriteMode.includes(option.id) ? favoriteMode.filter(source=>source!==option.id) : [...favoriteMode,option.id])}>{option.label}</button>)}</div></div>}<FavoriteTeamsSettings teams={favoriteTeams} games={favoriteTeamGames} onToggle={onFavoriteTeamToggle}/></div>}
+    {onFavoriteTeamToggle && <div className="settings-section"><h3>Favorites</h3>{onFavoriteModeChange && appSlug !== "bowl-challenge" && <div className="settings-card settings-favorite-mode"><SettingsRowCopy title="Automatic Favorites" description="Choose which games to star automatically." /><div className="settings-favorite-options" role="group" aria-label="Automatic favorites">{([{id:"picks",label:"Picks"},{id:"sidebets",label:"Side Bets"},{id:"teams",label:"Favorite Teams"}] as {id:FavoriteSource;label:string}[]).map(option => <button type="button" key={option.id} className={favoriteMode.includes(option.id) ? "active" : ""} aria-pressed={favoriteMode.includes(option.id)} onClick={() => onFavoriteModeChange(favoriteMode.includes(option.id) ? favoriteMode.filter(source=>source!==option.id) : [...favoriteMode,option.id])}>{option.label}</button>)}</div></div>}<FavoriteTeamsSettings teams={favoriteTeams} games={favoriteTeamGames} onToggle={onFavoriteTeamToggle}/></div>}
     <div className="settings-section">
       <h3>Appearance</h3>
       <div className="settings-card settings-appearance-card">
@@ -178,11 +180,7 @@ export default function SettingsPanel({
     <div className="settings-section">
       <h3>League</h3>
       <details className="settings-card settings-detail">
-        <summary>
-          <span className="settings-leading-icon"><ScrollText size={17} /></span>
-          <span className="settings-row-copy"><strong>League Rules</strong><span>{leagueName || "Current league"} · {appSlug === "bowl-challenge" ? "Picks, scoring and locks." : "Picks, scoring, locks and side bets."}</span></span>
-          <ChevronDown className="settings-detail-chevron" size={17} />
-        </summary>
+        <SettingsDetailSummary icon={<ScrollText size={17} />} title="League Rules" description={`${leagueName || "Current league"} · ${appSlug === "bowl-challenge" ? "Picks, scoring and locks." : "Picks, scoring, locks and side bets."}`} />
         <div className="settings-detail-body settings-rules-list">
           {rulesLoading && <p role="status">Loading league rules…</p>}
           {rules.map((section) => <details className="settings-rule-item" key={section.title}>
@@ -197,11 +195,7 @@ export default function SettingsPanel({
     <div className="settings-section settings-account-section">
       <h3>Account</h3>
       <details className="settings-card settings-detail settings-password-detail">
-        <summary>
-          <span className="settings-leading-icon"><KeyRound size={17} /></span>
-          <span className="settings-row-copy"><strong>Reset Password</strong><span>Change the password used to sign in.</span></span>
-          <ChevronDown className="settings-detail-chevron" size={17} />
-        </summary>
+        <SettingsDetailSummary icon={<KeyRound size={17} />} title="Reset Password" description="Change the password used to sign in." />
         <form className="settings-detail-body settings-password-form" onSubmit={changePassword}>
           <label htmlFor="settings-new-password">New Password</label>
           <input id="settings-new-password" className="input" type="password" autoComplete="new-password" maxLength={128} value={newPassword} onChange={(event) => setNewPassword(event.target.value)} />
@@ -213,8 +207,8 @@ export default function SettingsPanel({
       </details>
 
       <button type="button" className="settings-card settings-signout" onClick={signOut}>
-        <span className="settings-leading-icon"><LogOut size={17} /></span>
-        <span className="settings-row-copy"><strong>Sign Out</strong><span>Sign out on this device.</span></span>
+        <SettingsRowIcon><LogOut size={17} /></SettingsRowIcon>
+        <SettingsRowCopy title="Sign Out" description="Sign out on this device." />
         <ChevronRight size={17} />
       </button>
       {appSlug !== "bowl-challenge" && String(currentUser.username || "").trim().toLowerCase() === "kameron" && <button type="button" className={`settings-hide-bet-history${hideAcceptedBets ? " active" : ""}`} aria-label="Hide my side bets" aria-pressed={hideAcceptedBets} onClick={() => onHideAcceptedBetsChange(!hideAcceptedBets)}>

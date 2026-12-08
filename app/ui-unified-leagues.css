@@ -43,7 +43,7 @@
 .league-login-card .league-login-note { margin: 24px 0 0; color: var(--muted); font-size: 12px; }
 .settings-league-switcher .settings-card { overflow: hidden; }
 .settings-league-switcher .settings-row-heading { border-bottom: var(--ui-divider-row); }
-.settings-league-link { display: flex; width: 100%; min-height: 49px; align-items: center; gap: 11px; padding: 9px 13px; border: 0; border-bottom: var(--ui-divider-row); color: var(--ink); background: var(--panel); font-size: 13px; text-align: left; cursor: pointer; transition: background-color 140ms ease; }
+.settings-league-link { display: flex; width: 100%; min-height: var(--ui-settings-league-row-height); align-items: center; gap: var(--ui-space-2); padding: 9px var(--page-gutter); border: 0; border-bottom: var(--ui-divider-row); color: var(--ink); background: var(--panel); font-size: 13px; text-align: left; cursor: pointer; transition: background-color 140ms ease; }
 .settings-league-sport-mark { display: grid; width: 22px; height: 22px; flex: 0 0 22px; place-items: center; }
 .settings-league-sport-mark img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .settings-league-sport-mark.football img { width: 21px; height: 21px; }
