@@ -1,32 +1,22 @@
 .bowl-app { min-height: 100dvh; background: var(--canvas); }
 .bowl-main { max-width: 780px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 78px) 0 calc(env(safe-area-inset-bottom) + 90px); }
 .bowl-empty { padding: 17px var(--page-gutter); color: var(--muted); font-size: 14px; }
-.bowl-app .bowl-pick-points { display: inline-flex; flex: 0 0 auto; align-items: center; color: var(--ink); white-space: nowrap; }
-.bowl-app .bowl-pick-points > .ui-separator-dot { width: 4px; height: 4px; flex: 0 0 4px; margin-inline: 5px; align-self: center; transform: none; color: var(--ink); }
 .bowl-app .pick-title-market { gap: 0; }
 .bowl-standings .bank-results-labels, .bowl-standings .bank-player-result > summary { grid-template-columns: minmax(0, 1fr) 82px 18px; }
 .bowl-standings .bank-result-record { width: auto; min-width: 0; }
-.bowl-standings .bank-player-result .pick-card { margin-inline: 0; }
-.bowl-standings .bank-player-result .pick-card:first-of-type::before { display: none; }
-.bowl-standings .bank-player-result .pick-card:last-child { border-bottom: 0; }
 .bowl-standings .bank-player-result > summary:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
 .bowl-tiebreak-body { padding: 12px var(--page-gutter); font-size: 13px; }
 .bowl-tiebreak { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
 .bowl-tiebreak input { max-width: 110px; }
 .bowl-tiebreak button { min-height: 38px; }
 
-.bowl-app .bowl-pick-points { display:inline-grid; grid-auto-flow:column; grid-template-columns:4px max-content; align-items:center; column-gap:5px; margin-left:5px; line-height:inherit; }
-.bowl-app .bowl-points-dot { display:block; width:4px; height:4px; border-radius:50%; background:var(--ink); align-self:center; }
-
-.bowl-app .bowl-pick-points { color:var(--blue-dark); }
-.bowl-app .bowl-points-dot { transform:translateY(1.5px); background:var(--ink); }
+.bowl-app .bowl-pick-points { display:inline-grid; flex:0 0 auto; grid-auto-flow:column; grid-template-columns:4px max-content; align-items:center; column-gap:5px; margin-left:5px; line-height:inherit; color:var(--blue-dark); white-space:nowrap; }
+.bowl-app .bowl-pick-points > .ui-separator-dot { width:4px; height:4px; margin:0; align-self:center; background:var(--ink); transform:none; }
+.bowl-standings .bank-player-result > .visible-pick:last-child { border-bottom:0; }
 .bowl-app .panel > .section-tabs.bowl-board-title { display:grid; grid-template-columns:1fr; place-items:center; text-align:center; min-height:44px; }
 .bowl-app .bowl-board-title h1 { font-size:16px; line-height:1.25; margin:0; }
 .bowl-app .bowl-header-label { font-family:var(--font-display); font-size:13px; font-weight:800; white-space:nowrap; }
 
-/* Match the shared visible-pick inset: group-list already spans the page. */
-.bowl-app .card-panel .group-card > .pick-card { margin-inline: 0; }
-.bowl-app .card-panel .group-card > .pick-card:first-of-type::before { display: none; }
 
 /* Postseason cards share the standard cream header and flat row dividers. */
 .bowl-app .bowl-event-name { padding:4px var(--page-gutter); background:var(--matchup-header-surface); color:var(--ink); font-size:11px; font-weight:700; line-height:1.3; border-top:var(--ui-divider-row); }

@@ -12,6 +12,7 @@
   --bank-content-inset: var(--ui-space-3);
   --pick-content-inset: var(--ui-space-3);
   --pick-card-row-height: 62px;
+  --ui-card-section-height: 32px;
   --card-logo-column: 38px;
   --card-logo-gap: 10px;
   /* Canonical shared control geometry; preserve the current compact phone layout. */
@@ -564,12 +565,12 @@ fieldset .field-label { padding: 0; }
 .bank-result-record { display: flex; width: 48px; min-width: 48px; height: 100%; align-items: center; justify-content: flex-end; font-family: var(--font-display); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
 .bank-result-amount { display: flex; height: 100%; align-items: center; justify-content: flex-end; font-family: var(--font-display); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
 .bank-player-result > .muted { margin: 0; padding: 11px var(--ui-space-3); background: var(--panel); }
-.bank-game-result { position: relative; display: grid; min-height: 62px; grid-template-columns: 38px minmax(0, 1fr) minmax(50px, max-content); align-items: center; gap: 10px; padding: 7px var(--page-gutter); background: var(--panel); }
+.bank-game-result { position: relative; display: grid; min-height: 62px; grid-template-columns: var(--card-logo-column) minmax(0, 1fr) max-content; align-items: center; gap: var(--card-logo-gap); padding: 7px var(--pick-content-inset); background: var(--panel); }
 .bank-game-result:not(:last-child) { border-bottom: 1px solid transparent; }
 .bank-game-result:not(:last-child)::after { position: absolute; right: 0; bottom: 0; left: 0; height: 1px; background: var(--line); content: ""; pointer-events: none; }
 .bank-game-result .team-logo { width: 34px; height: 34px; }
 .bank-game-result > div { min-width: 0; }
-.bank-game-result > div strong { overflow: hidden; font-size: 14px; font-weight: 700; line-height: 1.25; white-space: nowrap; }
+.bank-game-result > div .bank-game-pick-title { display: flex; min-width: 0; align-items: center; gap: var(--ui-space-1); overflow: hidden; color: var(--ink); font-size: 14px; font-weight: 700; line-height: 1.25; white-space: nowrap; }
 .bank-game-pick-title { display: flex; min-width: 0; align-items: center; gap: var(--ui-space-1); color: var(--ink); }
 .bank-game-result p { margin-top: 3px; overflow: hidden; color: var(--muted); font-size: 11px; font-weight: 600; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
 .test-result { display: grid; width: 25px; height: 25px; place-items: center; color: #fff; background: var(--muted); font-family: var(--font-display); font-size: 12px; font-weight: 800; }
@@ -2150,8 +2151,8 @@ body:has(.confirmation-backdrop) {
 /* Card section headings preserve a true 30px surface between their two borders. */
 .card-panel .pick-section > h3,
 .card-panel .group-card > h3 {
-  height: 32px;
-  min-height: 32px;
+  height: var(--ui-card-section-height);
+  min-height: var(--ui-card-section-height);
   border-block: var(--ui-divider-row);
 }
 
@@ -2169,8 +2170,8 @@ body:has(.confirmation-backdrop) {
 
 /* Side Bet list headings preserve a 30px interior between top and bottom dividers. */
 .side-bet-list-section > h3 {
-  height: 32px;
-  min-height: 32px;
+  height: var(--ui-card-section-height);
+  min-height: var(--ui-card-section-height);
   border-block: var(--ui-divider-row);
 }
 

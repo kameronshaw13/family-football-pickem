@@ -142,12 +142,12 @@ function BowlCardPick({ game, pick, saving, onLock, onRemove, onPreview, readOnl
  const pending = pick.result === "pending";
  const points = Number(pending ? pick.potential_points : pick.earned_points).toFixed(2);
  const result = { win: "W", loss: "L", push: "P", canceled: "Canceled" }[pick.result];
- return <PickCardRow gameId={game.id}
+ return <PickCardRow gameId={game.id} variant={readOnly ? "league" : "mine"}
   logo={total ? <MatchupLogoPair game={game} /> : <TeamLogo url={logoForTeam(game, team)} name={team} />}
   title={total ? <span className="pick-title-team">{pick.side === "over" ? "Over" : "Under"}</span>
    : <ResponsiveTeamName game={game} team={team} className="pick-title-team" />}
   market={<><NumericText text={market} /><span className="bowl-pick-points" aria-label={`${pending ? "Potential" : "Earned"} ${points} points`}>
-   <span className="bowl-points-dot" aria-hidden="true" /><NumericText text={`${points} pts`} />
+   <span className="ui-separator-dot" aria-hidden="true" /><NumericText text={`${points} pts`} />
   </span></>}
   meta={<ResponsiveText full={matchup(false)} compact={matchup(true)} wrapOnSmall />}
   actions={<>
