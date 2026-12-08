@@ -552,3 +552,40 @@ html:not([data-theme="dark"]) .picks-panel > .week-opening-notice {
   justify-content: flex-start;
 }
 
+
+/* BEGIN floating-matchup trial — remove this block to restore connected boards.
+   Scoped to real Pick Board/Side Bets lists (including Favorites and Bowls).
+   Do not change league headers, pick colors, markets or matchup interactions. */
+.picks-panel:is(.board-view, .side-bets-view) {
+  --floating-matchup-gap: 8px;
+  --floating-matchup-inset: 8px;
+  --floating-matchup-surface: var(--app-board-background, var(--canvas-deep));
+}
+.picks-panel:is(.board-view, .side-bets-view) .board-league-group > .game-list:has(> .matchup-card) {
+  gap: var(--floating-matchup-gap);
+  padding: 0 var(--floating-matchup-inset) var(--floating-matchup-gap);
+  border-block: 0;
+  background: var(--floating-matchup-surface);
+}
+.picks-panel:is(.board-view, .side-bets-view) .board-league-group > .game-list > .matchup-card {
+  min-width: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--floating-matchup-surface);
+  box-shadow: none;
+}
+.picks-panel:is(.board-view, .side-bets-view) .board-league-group > .game-list > .matchup-card > :is(.game-head, .bowl-event-name) {
+  border: 0;
+  border-radius: 0;
+  background: var(--floating-matchup-surface) !important;
+  box-shadow: none;
+}
+.picks-panel:is(.board-view, .side-bets-view) .board-league-group > .game-list > .matchup-card > .stacked-matchup {
+  background: var(--matchup-team-surface);
+  border-radius: 0;
+  box-shadow: none;
+}
+.picks-panel.board-view .board-league-group > .game-list > .bowl-matchup-card > .bowl-total-row {
+  background: var(--matchup-team-surface);
+}
+/* END floating-matchup trial */
