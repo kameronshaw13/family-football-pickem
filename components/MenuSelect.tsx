@@ -46,6 +46,7 @@ export default function MenuSelect({
 }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const selected = useMemo(() => selectedOption(sections, value), [sections, value]);
   const selectedText = selected?.selectedLabel || selected?.label || value;
   const labelContent = (text: string) => plainText ? <span className="plain-select-text">{text}</span> : <NumericText text={text} />;
@@ -57,7 +58,12 @@ export default function MenuSelect({
       if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
     }
     function closeOnEscape(event: KeyboardEvent) {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key !== "Escape") return;
+      if (rootRef.current?.contains(document.activeElement)) {
+        event.preventDefault();
+        triggerRef.current?.focus({ preventScroll: true });
+      }
+      setOpen(false);
     }
 
     document.addEventListener("pointerdown", closeOnOutsideTouch);
@@ -76,8 +82,9 @@ export default function MenuSelect({
     if (disabled) setOpen(false);
   }, [disabled]);
 
-  function choose(nextValue: string) {
+  function choose(nextValue: string, restoreFocus: boolean) {
     setOpen(false);
+    if (restoreFocus) triggerRef.current?.focus({ preventScroll: true });
     onChange(nextValue);
   }
 
@@ -85,6 +92,7 @@ export default function MenuSelect({
     <button
       type="button"
       className="custom-select-trigger"
+      ref={triggerRef}
       aria-label={ariaLabel}
       aria-haspopup="listbox"
       aria-expanded={open}
@@ -97,13 +105,33 @@ export default function MenuSelect({
       onClick={(event) => {
         if (event.detail === 0) setOpen((current) => !current);
       }}
+      onKeyDown={(event) => {
+        if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+        event.preventDefault();
+        const last = event.key === "ArrowUp";
+        setOpen(true);
+        requestAnimationFrame(() => {
+          const options = rootRef.current?.querySelectorAll<HTMLButtonElement>('[role="option"]');
+          if (!options?.length) return;
+          const target = rootRef.current?.querySelector<HTMLButtonElement>('[role="option"][aria-selected="true"]') || options[last ? options.length - 1 : 0];
+          target?.focus();
+        });
+      }}
     >
       <span className="custom-select-label">{labelContent(selectedText)}<NotificationBadge count={selected?.badge || 0} /></span>
     </button>
     {loading
       ? <LoaderCircle className="custom-select-spinner" size={14} />
       : <ChevronDown className="custom-select-chevron" size={15} />}
-    {open && <div className="custom-select-menu" role="listbox" aria-label={ariaLabel}>
+    {open && <div className="custom-select-menu" role="listbox" aria-label={ariaLabel} onKeyDown={event => {
+      if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
+      const options = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="option"]'));
+      if (!options.length) return;
+      event.preventDefault();
+      const index = options.findIndex(option => option === document.activeElement);
+      const next = event.key === "Home" ? 0 : event.key === "End" ? options.length - 1 : event.key === "ArrowDown" ? Math.min(options.length - 1, index + 1) : Math.max(0, index - 1);
+      options[next]?.focus();
+    }}>
       {sections.map((section, sectionIndex) => <div className="custom-select-section" key={section.label || sectionIndex}>
         {section.label && <span className="custom-select-group-label"><NumericText text={section.label} /></span>}
         {section.options.map((option) => <button
@@ -112,7 +140,7 @@ export default function MenuSelect({
           role="option"
           aria-selected={value === option.value}
           key={option.value}
-          onClick={() => choose(option.value)}
+          onClick={event => choose(option.value, event.detail === 0)}
         >
           <span className="custom-select-label">{labelContent(option.label)}<NotificationBadge count={option.badge || 0} /></span>
         </button>)}

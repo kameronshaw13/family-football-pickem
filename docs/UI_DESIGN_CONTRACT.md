@@ -95,3 +95,7 @@ Football and basketball GameTracker and CFB/NFL/CBB/NBA Matchup Preview use Game
 ## Phase 5: settings and preferences
 
 SettingsRowIcon, SettingsRowCopy and SettingsDetailSummary own the expandable row presentation and preserve native details controls. Profile, notifications, favorites, league rules, password and Bowl Challenge tiebreaker share the row alignment. Use canonical 58px standard rows, 49px league rows, 40px favorite rows and a fixed icon slot. Favorite team rows reserve a logo slot even when the logo is missing. Preserve the selected and default league, favorites, account actions, notification subscriptions and existing private visibility toggle behavior.
+
+## Phase 6: final regression guardrails
+
+The main tab bar and its sticky league offset share the same 45px token. Date centering uses the scroll container's own coordinates and honors reduced motion. Shared dropdowns restore keyboard focus on Escape/selection and support arrows, Home and End. CI renders a synthetic board using the actual global stylesheet order in Chromium at 320, 375, 390 and 430px in both themes; screenshots are uploaded with each run. The fixture checks fixed navigation, equal filter widths, shared heights, horizontal day scrolling and hidden collapsed lists. This is a CSS regression smoke test, not an authenticated end-to-end test or physical iOS visual audit.

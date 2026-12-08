@@ -116,3 +116,7 @@ Module audit reports can include Next.js route files loaded by convention (for e
 Keep the permanent bottom navigation, Settings-based league switching, existing logged-in session state, and the no-header-flash behavior as phone acceptance criteria. Build-time checks alone do not validate those interactions.
 
 The November 24 league-cache refactor reduced the previously reported four-module cycle from **1 to 0**. The module audit now enforces zero source dependency cycles in future production builds; Next.js route-convention files and potential orphans remain advisory and are not automatically removed.
+
+## December UI cohesion release
+
+The six-phase pass keeps the existing nine stylesheet owners. Shared components now own board matchup headers, card rows, game detail controls and settings summaries. The final pass removes the redundant legacy tab-height override and uses the canonical token for both tab geometry and sticky section offsets. Continue to run the existing CSS, ownership, module and business-rule checks. The new isolated browser fixture adds screenshot evidence and geometry assertions without adding runtime app dependencies. Do not treat a successful fixture as proof of authenticated app interactions or Safari safe-area behavior; verify the real mobile app before signing off the visual audit.

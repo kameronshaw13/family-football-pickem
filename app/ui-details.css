@@ -1769,9 +1769,6 @@ select:focus-visible,
 .primary-nav button { color: #bdc9ce; font-size: 12px; font-weight: 650; }
 .primary-nav button.active { font-weight: 750; }
 .section-tabs button { font-size: 14px; font-weight: 750; }
-.picks-panel > .section-tabs,
-.card-panel > .section-tabs,
-.standings-panel > .section-tabs { height: 45px; grid-template-rows: 44px 1px; }
 .compact-select { min-height: 40px; border-bottom-color: var(--line-strong); }
 .compact-select .custom-select-trigger,
 .compact-select select { min-height: 40px; font-size: 12px; font-weight: 750; }

@@ -32,3 +32,27 @@ jobs:
         run: npm run build
         env:
           NEXT_TELEMETRY_DISABLED: '1'
+
+  mobile-layout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install isolated Chromium test tooling
+        run: |
+          npm install --prefix "$RUNNER_TEMP/ui-browser" --no-save --package-lock=false playwright@1.51.1
+          "$RUNNER_TEMP/ui-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Render mobile layout fixtures
+        run: node scripts/mobile-layout-smoke.mjs
+        env:
+          UI_BROWSER_MODULE_ROOT: ${{ runner.temp }}/ui-browser
+          UI_BROWSER_OUTPUT: ${{ runner.temp }}/mobile-layout-artifacts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mobile-layout-screenshots
+          path: ${{ runner.temp }}/mobile-layout-artifacts
+          if-no-files-found: ignore
