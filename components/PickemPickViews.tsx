@@ -93,10 +93,15 @@ export function GameCard({ game, picks, statusFilter, leagueFilter, weekIsOpen, 
   }
 
   function resultSpread(team: string) {
-    if (existingMatchesView && existing?.locked_spread != null) {
-      return Number(team === existing.selected_team ? existing.locked_spread : -existing.locked_spread);
-    }
     return normalizeSpreadForSelectedTeam(team, game.current_spread_team, game.current_spread);
+  }
+
+  function lockedLine(team: string) {
+    if (!existingMatchesView || existing?.selected_team !== team || existing.locked_spread == null || existing.status === "draft") return null;
+    const line = Number(existing.locked_spread);
+    const bonus = dogView ? underdogWinValue(line) : 0;
+    const label = bonus > 0 ? `${spreadText(line)} = ${dogBonusText(bonus, pointsMode)}` : spreadText(line);
+    return <span className="locked-market-reference" title="Your locked line" aria-label={`Locked line ${label}`}><NumericText text={`*${label}`} /></span>;
   }
 
   function resultLine(team: string) {
@@ -186,8 +191,8 @@ export function GameCard({ game, picks, statusFilter, leagueFilter, weekIsOpen, 
         disabled={!awaySelectable}
         onClick={() => choose(game.away_team)}
       >
-        {showScoreValues ? <><TeamLogo url={logoForTeam(game, game.away_team)} name={game.away_team} /><span className="team-name-line"><BoardTeamName game={game} team={game.away_team} />{awayResultLine && <span className="team-board-market"><NumericText text={awayResultLine} /></span>}</span></> : <BoardTeamIdentity game={game} team={game.away_team} />}
-        {showScoreValues ? <span className="team-result-line"><PossessionIcon game={game} team={game.away_team} /><span className="team-result-score"><NumericText text={awayScore ?? "—"} /></span></span> : hasSpread && !awayOpponentOnly && <span className={`team-spread ${awayBlocked ? "unavailable" : ""}`}><span>{awayBlocked ? "Not eligible" : <NumericText text={sideLine(game.away_team)} />}</span></span>}
+        {showScoreValues ? <><TeamLogo url={logoForTeam(game, game.away_team)} name={game.away_team} /><span className="team-name-line"><BoardTeamName game={game} team={game.away_team} />{(awayResultLine || lockedLine(game.away_team)) && <span className="team-board-market"><NumericText text={awayResultLine ?? "—"} />{lockedLine(game.away_team)}</span>}</span></> : <BoardTeamIdentity game={game} team={game.away_team} />}
+        {showScoreValues ? <span className="team-result-line"><PossessionIcon game={game} team={game.away_team} /><span className="team-result-score"><NumericText text={awayScore ?? "—"} /></span></span> : (hasSpread && !awayOpponentOnly || lockedLine(game.away_team)) && <span className={`team-spread ${awayBlocked ? "unavailable" : ""}`}><span>{awayBlocked ? "Not eligible" : <NumericText text={hasSpread ? sideLine(game.away_team) : "—"} />}</span>{lockedLine(game.away_team)}</span>}
       </button>
 
       <button
@@ -196,8 +201,8 @@ export function GameCard({ game, picks, statusFilter, leagueFilter, weekIsOpen, 
         disabled={!homeSelectable}
         onClick={() => choose(game.home_team)}
       >
-        {showScoreValues ? <><TeamLogo url={logoForTeam(game, game.home_team)} name={game.home_team} /><span className="team-name-line"><BoardTeamName game={game} team={game.home_team} />{homeResultLine && <span className="team-board-market"><NumericText text={homeResultLine} /></span>}</span></> : <BoardTeamIdentity game={game} team={game.home_team} />}
-        {showScoreValues ? <span className="team-result-line"><PossessionIcon game={game} team={game.home_team} /><span className="team-result-score"><NumericText text={homeScore ?? "—"} /></span></span> : hasSpread && !homeOpponentOnly && <span className={`team-spread ${homeBlocked ? "unavailable" : ""}`}><span>{homeBlocked ? "Not eligible" : <NumericText text={sideLine(game.home_team)} />}</span></span>}
+        {showScoreValues ? <><TeamLogo url={logoForTeam(game, game.home_team)} name={game.home_team} /><span className="team-name-line"><BoardTeamName game={game} team={game.home_team} />{(homeResultLine || lockedLine(game.home_team)) && <span className="team-board-market"><NumericText text={homeResultLine ?? "—"} />{lockedLine(game.home_team)}</span>}</span></> : <BoardTeamIdentity game={game} team={game.home_team} />}
+        {showScoreValues ? <span className="team-result-line"><PossessionIcon game={game} team={game.home_team} /><span className="team-result-score"><NumericText text={homeScore ?? "—"} /></span></span> : (hasSpread && !homeOpponentOnly || lockedLine(game.home_team)) && <span className={`team-spread ${homeBlocked ? "unavailable" : ""}`}><span>{homeBlocked ? "Not eligible" : <NumericText text={hasSpread ? sideLine(game.home_team) : "—"} />}</span>{lockedLine(game.home_team)}</span>}
       </button>
     </div>
   </MatchupCardFrame>;

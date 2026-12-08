@@ -27,3 +27,8 @@
 /* Match the shared visible-pick inset: group-list already spans the page. */
 .bowl-app .card-panel .group-card > .pick-card { margin-inline: 0; }
 .bowl-app .card-panel .group-card > .pick-card:first-of-type::before { display: none; }
+
+/* Postseason cards share the standard cream header and flat row dividers. */
+.bowl-app .bowl-event-name { padding:4px var(--page-gutter); background:var(--matchup-header-surface); color:var(--ink); font-size:11px; font-weight:700; line-height:1.3; border-top:var(--ui-divider-row); }
+.bowl-app .bowl-market-cell:has(.locked-market-reference) { gap:2px; padding-block:4px; }
+.bowl-app .bowl-market-cell .locked-market-reference { font-size:9px; white-space:normal; text-align:center; }
